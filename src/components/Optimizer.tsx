@@ -119,7 +119,7 @@ export default function Optimizer() {
                   </div>
                 </li>
               ))}
-            </ul> 
+            </ul>
             <p className="note">Savings are directional estimates, not a quote. Test each change on your own data.</p>
           </>
         )}
