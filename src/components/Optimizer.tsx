@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Suggestion } from "@/lib/suggest";
+import { submitIntake } from "@/app/actions/intake";
+import { IntakeResult } from "@/schema";
 
 const examples = [
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.",
@@ -14,6 +16,7 @@ export default function Optimizer() {
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [cards, setCards] = useState<Suggestion[]>([]);
+  const [lines, setLines] = useState<IntakeResult["lines"]>([]);
   const [error, setError] = useState("");
   const results = useRef<HTMLDivElement>(null);
 
@@ -29,6 +32,23 @@ export default function Optimizer() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
       setCards(data.suggestions);
+      setStatus("done");
+      requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setStatus("error");
+    }
+  }
+
+  async function getResponse() {
+    setStatus("loading");
+    setError("");
+    try {
+      const res = await submitIntake(input);
+      if (!res.success) throw new Error(res.reason ?? "Something went wrong.");
+      const data = res.data ?? [];
+      console.log(data)
+      setLines(data.lines);
       setStatus("done");
       requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) {
@@ -57,7 +77,7 @@ export default function Optimizer() {
               </button>
             ))}
           </div>
-          <button className="btn" onClick={run} disabled={input.trim().length < 15 || status === "loading"}>
+          <button className="btn" onClick={getResponse} disabled={input.trim().length < 15 || status === "loading"}>
             {status === "loading" ? "Working it out…" : "Find savings"}
           </button>
           {status === "error" && <p className="error" role="alert">{error}</p>}
@@ -73,7 +93,7 @@ export default function Optimizer() {
         {status === "done" && (
           <>
             <h2 className="results-title">Where to cut first</h2>
-            <ul className="grid">
+            {/* <ul className="grid">
               {cards.map((c) => (
                 <li key={c.id} className="card">
                   <span className="tag">{c.tag}</span>
@@ -85,7 +105,21 @@ export default function Optimizer() {
                   </div>
                 </li>
               ))}
-            </ul>
+            </ul> */}
+
+            <ul className="grid">
+              {lines.map((c, idx) => (
+                <li key={idx} className="card">
+                  <span className="tag">{c.label}</span>
+                  <h3>{c.model}</h3>
+                  <p>{c.quality}</p>
+                  <div className="card-foot">
+                    <span className="saving">{c.task}</span>
+                    <span className="effort">{c.requestsPerMonth} </span>
+                  </div>
+                </li>
+              ))}
+            </ul> 
             <p className="note">Savings are directional estimates, not a quote. Test each change on your own data.</p>
           </>
         )}

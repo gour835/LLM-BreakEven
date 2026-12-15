@@ -7,6 +7,15 @@ export type Suggestion = {
   effort: "Low" | "Medium" | "High";
 };
 
+export type Lines = {
+  id: string;
+  tag: string;
+  title: string;
+  body: string;
+  saving: string;
+  effort: "Low" | "Medium" | "High";
+};
+
 const has = (t: string, re: RegExp) => re.test(t.toLowerCase());
 
 /**
