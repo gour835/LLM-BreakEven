@@ -2,23 +2,23 @@ import { z } from "zod";
 
 // PRICING_SOURCES.md.
 export const SUPPORTED_MODELS = [
-    "openai/flagship",
-    "openai/mid",
-    "openai/small",
-    "anthropic/flagship",
-    "anthropic/mid",
-    "anthropic/small",
-    "google/flagship",
-    "google/mid",
-    "google/small",
-    "mistral/flagship",
-    "mistral/mid",
-    "mistral/small",
-    "deepseek/flagship",
-    "deepseek/small",
-    "llama-groq/flagship",
-    "llama-groq/mid",
-    "llama-groq/small",
+    "openai_flagship",
+    "openai_mid",
+    "openai_small",
+    "anthropic_flagship",
+    "anthropic_mid",
+    "anthropic_small",
+    "google_flagship",
+    "google_mid",
+    "google_small",
+    "mistral_flagship",
+    "mistral_mid",
+    "mistral_small",
+    "deepseek_flagship",
+    "deepseek_small",
+    "llama_groq_flagship",
+    "llama_groq_mid",
+    "llama_groq_small",
     "unknown",
 ] as const;
 
@@ -31,7 +31,11 @@ export const TASKS = [
     "agentic",
 ] as const;
 
-export const QUALITY = ["must_stay_frontier", "good_enough", "cheapest_that_works"] as const;
+export const QUALITY = [
+    "must_stay_frontier",
+    "good_enough",
+    "cheapest_that_works"
+] as const;
 
 const FIELDS = [
     "model",

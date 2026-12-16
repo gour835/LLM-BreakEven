@@ -1,0 +1,75 @@
+// use prisma-8
+enum Model {
+  openai_flagship
+  openai_m
+  openai_small
+  anthropic_flagship
+  anthropic_mid
+  anthropic_small
+  google_flagship
+  google_mid
+  google_small
+  mistral_flagship
+  mistral_mid
+  mistral_small
+  deepseek_flagship
+  deepseek_small
+  llama_groq_flagship
+  llama_groq_mid
+  llama_groq_small
+  unknown
+}
+
+enum Task {
+  chat
+  classification_extraction
+  summarisation
+  code_generation
+  rag_qa
+  agentic
+}
+
+enum Quality {
+  must_stay_frontier
+  good_enough
+  cheapest_that_works
+}
+
+enum Inferred {
+  model
+  requestsPerMonth
+  avgInputTokens
+  avgOutputTokens
+  task
+  quality
+  repeatedPrefixShare
+  batchableShare
+}
+
+model AuditRun {
+  id              Uuid         @id @default(sql`gen_random_uuid()`)
+  prompt          String
+  email           String?
+  companyName     String?
+  role            String?
+  monthlyLLMSpend Int
+  companyURL      String?
+  lines           IntakeLine[]
+  createdAt       DateTime     @default(now())
+}
+
+model IntakeLine {
+  id                  Uuid       @id @default(sql`gen_random_uuid()`)
+  auditRunId          Uuid
+  auditRun            AuditRun   @relation(fields: [auditRunId], references: [id])
+  label               String
+  model               Model
+  requestsPerMonth    Int?
+  avgInputTokens      Int?
+  avgOutputTokens     Int?
+  task                Task
+  quality             Quality
+  repeatedPrefixShare Int?
+  batchableShare      Int?
+  inferredFields      Inferred[]
+}
