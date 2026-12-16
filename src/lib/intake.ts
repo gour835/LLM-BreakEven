@@ -1,6 +1,7 @@
 import { generateText, Output } from "ai";
 import { google } from "@ai-sdk/google";
 import { IntakeResult, intakeSchema } from "@/schema";
+import { db } from "@/prisma/db";
 
 
 const MAX_INPUT_CHARS = 2000;
@@ -18,8 +19,8 @@ Rules:
 - Shares are fractions between 0 and 1, never percentages.`;
 
 export type IntakeResponse =
-  | { success: true; data: IntakeResult }
-  | { success: false; reason: "too_long" | "ai_failed" | "invalid_output" };
+  | { success: true; data: IntakeResult, id: string }
+  | { success: false; reason: "too_long" | "ai_failed" | "invalid_output" | "saving_failed" };
 
 export async function extractWorkload(raw: string): Promise<IntakeResponse> {
   const text = raw.trim();
@@ -39,15 +40,42 @@ export async function extractWorkload(raw: string): Promise<IntakeResponse> {
     });
 
     // Second validation in your own code, so you can unit test bad data.
-    return validateIntake(result.output);
+    return await validateIntake(result.output, text);
   } catch (err) {
     console.error("intake failed", err instanceof Error ? err.message : "unknown");
     return { success: false, reason: "ai_failed" };
   }
 }
 
-export function validateIntake(candidate: unknown): IntakeResponse {
+export async function validateIntake(candidate: unknown, text: string): Promise<IntakeResponse> {
   const parsed = intakeSchema.safeParse(candidate);
   if (!parsed.success) return { success: false, reason: "invalid_output" };
-  return { success: true, data: parsed.data };
+
+  try {
+    const auditRun = await db.orm.public.AuditRun.create({
+      prompt: text,
+      lines: (t) =>
+        t.create(
+          parsed.data.lines.map((line) => ({
+            label: line.label,
+            provider: line.provider,
+            model: line.model,
+            requestsPerMonth: line.requestsPerMonth ?? null,
+            avgInputTokens: line.avgInputTokens ?? null,
+            avgOutputTokens: line.avgOutputTokens ?? null,
+            task: line.task,
+            quality: line.quality,
+            repeatedPrefixShare: line.repeatedPrefixShare ?? null,
+            batchableShare: line.batchableShare ?? null,
+            inferredFields: line.inferredFields ?? [],
+          }))
+        ),
+      });
+      return { success: true, data: parsed.data, id: auditRun.id };
+  } catch (error) {
+    console.error("intake failed", error instanceof Error ? error.message : "unknown");
+    return { success: false, reason: "saving_failed" }
+  }
+
 }
+

@@ -62,8 +62,8 @@
                 "value": "openai_flagship"
               },
               {
-                "name": "openai_m",
-                "value": "openai_m"
+                "name": "openai_mid",
+                "value": "openai_mid"
               },
               {
                 "name": "openai_small",
@@ -174,6 +174,10 @@
               {
                 "name": "agentic",
                 "value": "agentic"
+              },
+              {
+                "name": "unknown",
+                "value": "unknown"
               }
             ]
           }
@@ -220,7 +224,7 @@
                 }
               },
               "monthlyLLMSpend": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -362,8 +366,15 @@
                   "plane": "domain"
                 }
               },
-              "quality": {
+              "provider": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quality": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -390,7 +401,7 @@
                 }
               },
               "task": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -446,6 +457,9 @@
                 },
                 "model": {
                   "column": "model"
+                },
+                "provider": {
+                  "column": "provider"
                 },
                 "quality": {
                   "column": "quality"
@@ -514,7 +528,7 @@
                 "monthlyLLMSpend": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
-                  "nullable": false
+                  "nullable": true
                 },
                 "prompt": {
                   "codecId": "pg/text@1",
@@ -549,8 +563,8 @@
                   "prefix": "IntakeLine_inferredFields_elem_not_null"
                 },
                 {
-                  "expression": "\"model\" IN ('openai_flagship', 'openai_m', 'openai_small', 'anthropic_flagship', 'anthropic_mid', 'anthropic_small', 'google_flagship', 'google_mid', 'google_small', 'mistral_flagship', 'mistral_mid', 'mistral_small', 'deepseek_flagship', 'deepseek_small', 'llama_groq_flagship', 'llama_groq_mid', 'llama_groq_small', 'unknown')",
-                  "name": "IntakeLine_model_check_e9650cb6",
+                  "expression": "\"model\" IN ('openai_flagship', 'openai_mid', 'openai_small', 'anthropic_flagship', 'anthropic_mid', 'anthropic_small', 'google_flagship', 'google_mid', 'google_small', 'mistral_flagship', 'mistral_mid', 'mistral_small', 'deepseek_flagship', 'deepseek_small', 'llama_groq_flagship', 'llama_groq_mid', 'llama_groq_small', 'unknown')",
+                  "name": "IntakeLine_model_check_14887a8a",
                   "prefix": "IntakeLine_model_check"
                 },
                 {
@@ -559,8 +573,8 @@
                   "prefix": "IntakeLine_quality_check"
                 },
                 {
-                  "expression": "\"task\" IN ('chat', 'classification_extraction', 'summarisation', 'code_generation', 'rag_qa', 'agentic')",
-                  "name": "IntakeLine_task_check_d9a7976c",
+                  "expression": "\"task\" IN ('chat', 'classification_extraction', 'summarisation', 'code_generation', 'rag_qa', 'agentic', 'unknown')",
+                  "name": "IntakeLine_task_check_1997881b",
                   "prefix": "IntakeLine_task_check"
                 }
               ],
@@ -624,10 +638,15 @@
                     "plane": "storage"
                   }
                 },
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "quality": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false,
+                  "nullable": true,
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Quality",
@@ -648,7 +667,7 @@
                 "task": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false,
+                  "nullable": true,
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Task",
@@ -714,7 +733,7 @@
               "kind": "valueSet",
               "values": [
                 "openai_flagship",
-                "openai_m",
+                "openai_mid",
                 "openai_small",
                 "anthropic_flagship",
                 "anthropic_mid",
@@ -749,7 +768,8 @@
                 "summarisation",
                 "code_generation",
                 "rag_qa",
-                "agentic"
+                "agentic",
+                "unknown"
               ]
             }
           }
@@ -758,7 +778,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "892ba90d3ee0ed27639a3d534f8ddbe6e77668c05a213b5312a6ada520ebd34b"
+    "storageHash": "657ce36b8419d7b35ebd5b279588378c198a65da3143ce62ce60aba21a8d65ec"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

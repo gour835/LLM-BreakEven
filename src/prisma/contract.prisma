@@ -1,7 +1,7 @@
 // use prisma-8
 enum Model {
   openai_flagship
-  openai_m
+  openai_mid
   openai_small
   anthropic_flagship
   anthropic_mid
@@ -27,6 +27,7 @@ enum Task {
   code_generation
   rag_qa
   agentic
+  unknown
 }
 
 enum Quality {
@@ -52,7 +53,7 @@ model AuditRun {
   email           String?
   companyName     String?
   role            String?
-  monthlyLLMSpend Int
+  monthlyLLMSpend Int?
   companyURL      String?
   lines           IntakeLine[]
   createdAt       DateTime     @default(now())
@@ -63,12 +64,13 @@ model IntakeLine {
   auditRunId          Uuid
   auditRun            AuditRun   @relation(fields: [auditRunId], references: [id])
   label               String
+  provider            String
   model               Model
   requestsPerMonth    Int?
   avgInputTokens      Int?
   avgOutputTokens     Int?
-  task                Task
-  quality             Quality
+  task                Task?
+  quality             Quality?
   repeatedPrefixShare Int?
   batchableShare      Int?
   inferredFields      Inferred[]

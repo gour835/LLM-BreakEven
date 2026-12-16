@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'892ba90d3ee0ed27639a3d534f8ddbe6e77668c05a213b5312a6ada520ebd34b'>;
+  StorageHashBase<'657ce36b8419d7b35ebd5b279588378c198a65da3143ce62ce60aba21a8d65ec'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -296,7 +296,7 @@ type FieldTypeOverrides = {
         readonly model: {
           readonly output:
             | 'openai_flagship'
-            | 'openai_m'
+            | 'openai_mid'
             | 'openai_small'
             | 'anthropic_flagship'
             | 'anthropic_mid'
@@ -315,7 +315,7 @@ type FieldTypeOverrides = {
             | 'unknown';
           readonly input:
             | 'openai_flagship'
-            | 'openai_m'
+            | 'openai_mid'
             | 'openai_small'
             | 'anthropic_flagship'
             | 'anthropic_mid'
@@ -344,14 +344,16 @@ type FieldTypeOverrides = {
             | 'summarisation'
             | 'code_generation'
             | 'rag_qa'
-            | 'agentic';
+            | 'agentic'
+            | 'unknown';
           readonly input:
             | 'chat'
             | 'classification_extraction'
             | 'summarisation'
             | 'code_generation'
             | 'rag_qa'
-            | 'agentic';
+            | 'agentic'
+            | 'unknown';
         };
       };
     };
@@ -399,7 +401,7 @@ type ColumnTypeOverrides = {
       readonly model: {
         readonly output:
           | 'openai_flagship'
-          | 'openai_m'
+          | 'openai_mid'
           | 'openai_small'
           | 'anthropic_flagship'
           | 'anthropic_mid'
@@ -418,7 +420,7 @@ type ColumnTypeOverrides = {
           | 'unknown';
         readonly input:
           | 'openai_flagship'
-          | 'openai_m'
+          | 'openai_mid'
           | 'openai_small'
           | 'anthropic_flagship'
           | 'anthropic_mid'
@@ -447,14 +449,16 @@ type ColumnTypeOverrides = {
           | 'summarisation'
           | 'code_generation'
           | 'rag_qa'
-          | 'agentic';
+          | 'agentic'
+          | 'unknown';
         readonly input:
           | 'chat'
           | 'classification_extraction'
           | 'summarisation'
           | 'code_generation'
           | 'rag_qa'
-          | 'agentic';
+          | 'agentic'
+          | 'unknown';
       };
     };
   };
@@ -496,6 +500,7 @@ export namespace Models {
     inferredFields: FieldOutputTypes['public']['IntakeLine']['inferredFields'];
     label: FieldOutputTypes['public']['IntakeLine']['label'];
     model: FieldOutputTypes['public']['IntakeLine']['model'];
+    provider: FieldOutputTypes['public']['IntakeLine']['provider'];
     quality: FieldOutputTypes['public']['IntakeLine']['quality'];
     repeatedPrefixShare: FieldOutputTypes['public']['IntakeLine']['repeatedPrefixShare'];
     requestsPerMonth: FieldOutputTypes['public']['IntakeLine']['requestsPerMonth'];
@@ -571,7 +576,7 @@ type ContractBase = Omit<
                 readonly monthlyLLMSpend: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly prompt: {
@@ -646,10 +651,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly quality: {
+                readonly provider: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quality: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly repeatedPrefixShare: {
@@ -667,7 +678,7 @@ type ContractBase = Omit<
                 readonly task: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -715,7 +726,7 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly [
                 'openai_flagship',
-                'openai_m',
+                'openai_mid',
                 'openai_small',
                 'anthropic_flagship',
                 'anthropic_mid',
@@ -751,6 +762,7 @@ type ContractBase = Omit<
                 'code_generation',
                 'rag_qa',
                 'agentic',
+                'unknown',
               ];
             };
           };
@@ -801,7 +813,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly monthlyLLMSpend: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly prompt: {
@@ -876,8 +888,12 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly quality: {
+              readonly provider: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly quality: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly repeatedPrefixShare: {
@@ -889,7 +905,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly task: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
@@ -919,6 +935,7 @@ type ContractBase = Omit<
                 readonly inferredFields: { readonly column: 'inferredFields' };
                 readonly label: { readonly column: 'label' };
                 readonly model: { readonly column: 'model' };
+                readonly provider: { readonly column: 'provider' };
                 readonly quality: { readonly column: 'quality' };
                 readonly repeatedPrefixShare: { readonly column: 'repeatedPrefixShare' };
                 readonly requestsPerMonth: { readonly column: 'requestsPerMonth' };
@@ -945,7 +962,7 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'openai_flagship'; readonly value: 'openai_flagship' },
-              { readonly name: 'openai_m'; readonly value: 'openai_m' },
+              { readonly name: 'openai_mid'; readonly value: 'openai_mid' },
               { readonly name: 'openai_small'; readonly value: 'openai_small' },
               { readonly name: 'anthropic_flagship'; readonly value: 'anthropic_flagship' },
               { readonly name: 'anthropic_mid'; readonly value: 'anthropic_mid' },
@@ -984,6 +1001,7 @@ type ContractBase = Omit<
               { readonly name: 'code_generation'; readonly value: 'code_generation' },
               { readonly name: 'rag_qa'; readonly value: 'rag_qa' },
               { readonly name: 'agentic'; readonly value: 'agentic' },
+              { readonly name: 'unknown'; readonly value: 'unknown' },
             ];
           };
         };
@@ -1000,7 +1018,7 @@ type ContractBase = Omit<
           ];
           readonly Model: readonly [
             { readonly name: 'openai_flagship'; readonly value: 'openai_flagship' },
-            { readonly name: 'openai_m'; readonly value: 'openai_m' },
+            { readonly name: 'openai_mid'; readonly value: 'openai_mid' },
             { readonly name: 'openai_small'; readonly value: 'openai_small' },
             { readonly name: 'anthropic_flagship'; readonly value: 'anthropic_flagship' },
             { readonly name: 'anthropic_mid'; readonly value: 'anthropic_mid' },
@@ -1033,6 +1051,7 @@ type ContractBase = Omit<
             { readonly name: 'code_generation'; readonly value: 'code_generation' },
             { readonly name: 'rag_qa'; readonly value: 'rag_qa' },
             { readonly name: 'agentic'; readonly value: 'agentic' },
+            { readonly name: 'unknown'; readonly value: 'unknown' },
           ];
         };
       };

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { Suggestion } from "@/lib/suggest";
 import { submitIntake } from "@/app/actions/intake";
 import { IntakeResult } from "@/schema";
+import { useRouter } from "next/navigation";
 
 const examples = [
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.",
@@ -15,30 +16,11 @@ type Status = "idle" | "loading" | "done" | "error";
 export default function Optimizer() {
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [cards, setCards] = useState<Suggestion[]>([]);
   const [lines, setLines] = useState<IntakeResult["lines"]>([]);
   const [error, setError] = useState("");
   const results = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
-  async function run() {
-    setStatus("loading");
-    setError("");
-    try {
-      const res = await fetch("/api/suggest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
-      setCards(data.suggestions);
-      setStatus("done");
-      requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
-      setStatus("error");
-    }
-  }
 
   async function getResponse() {
     setStatus("loading");
@@ -47,10 +29,15 @@ export default function Optimizer() {
       const res = await submitIntake(input);
       if (!res.success) throw new Error(res.reason ?? "Something went wrong.");
       const data = res.data ?? [];
+      const id = res.id ?? '';
       console.log(data)
-      setLines(data.lines);
+      console.log(id)
+      // setLines(data.lines);
+
+      sessionStorage.setItem('intakeLines', JSON.stringify(data.lines));
+      sessionStorage.setItem('intakeId', JSON.stringify(id));
       setStatus("done");
-      requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      router.push(`/breakeven/${id}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
       setStatus("error");
@@ -133,7 +120,7 @@ export default function Optimizer() {
     className="mt-14 w-full text-left"
     aria-live="polite"
   >
-    {status === "loading" && (
+    {/* {status === "loading" && (
       <div
         className="grid grid-cols-1 gap-5 md:grid-cols-3"
         aria-hidden="true"
@@ -145,7 +132,7 @@ export default function Optimizer() {
           />
         ))}
       </div>
-    )}
+    )} */}
 
     {status === "done" && (
       <>
@@ -172,7 +159,7 @@ export default function Optimizer() {
           ))}
         </ul> */}
 
-        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {/* <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {lines.map((c, idx) => (
             <li
               key={idx}
@@ -202,7 +189,7 @@ export default function Optimizer() {
               </div>
             </li>
           ))}
-        </ul>
+        </ul> */}
 
         {/* <p className="mt-6 text-center text-xs text-neutral-500">
           Savings are directional estimates, not a quote. Test each change on your own data.

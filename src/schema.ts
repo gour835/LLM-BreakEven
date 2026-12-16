@@ -50,6 +50,7 @@ const FIELDS = [
 
 export const workloadLineSchema = z.object({
     label: z.string().max(80).describe("Short name, e.g. 'Support bot'"),
+    provider: z.string().max(20).describe("Name of provider, e.g. 'openai', 'google', 'anthropic'"),
     model: z
         .enum(SUPPORTED_MODELS)
         .describe("Closest supported model. Use 'unknown' if not stated or unclear."),
