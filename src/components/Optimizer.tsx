@@ -34,8 +34,8 @@ export default function Optimizer() {
       console.log(id)
       // setLines(data.lines);
 
-      sessionStorage.setItem('intakeLines', JSON.stringify(data.lines));
-      sessionStorage.setItem('intakeId', JSON.stringify(id));
+      localStorage.setItem('intakeLines', JSON.stringify(data.lines));
+      localStorage.setItem('intakeId', JSON.stringify(id));
       setStatus("done");
       router.push(`/breakeven/${id}`)
     } catch (e) {

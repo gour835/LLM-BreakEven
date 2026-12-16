@@ -17,7 +17,7 @@ export default function IntakeForm({ id }: { id: string }) {
 
 
 useEffect(() => {
-    const IntakeId = sessionStorage.getItem('intakeId');
+    const IntakeId = localStorage.getItem('intakeId');
     if (IntakeId !== id) {
         router.replace("/breakeven");
         return;
