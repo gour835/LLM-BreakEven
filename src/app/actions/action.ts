@@ -11,7 +11,13 @@ type ActionState = {
     lines?: IntakeResult["lines"];
 };
 export async function getIntakeLines(id: string) {
+    const AuditRun = await db.orm.public.AuditRun.select('isValidated').first({id});
+
+    if(AuditRun?.isValidated){
+        redirect(`/breakeven/${id}/report`)
+    }
     try {
+
         const rows = await db.orm.public.IntakeLine.where({ auditRunId: id }).all();
         const intakeLines = rows.map((line) => ({
             id: line.id,
@@ -79,10 +85,14 @@ export async function submitIntake(_prevState: ActionState,
                         quality: line.quality ?? null,
                         repeatedPrefixShare: line.repeatedPrefixShare ?? null,
                         batchableShare: line.batchableShare ?? null,
-                        inferredFields: line.inferredFields ?? [],
+                        inferredFields: [],
                     })
                 )
             );
+            
+            await db.orm.public.AuditRun.where({id:parsedId.data}).update({
+                isValidated: true
+            })
 
             return { success: true };
         });

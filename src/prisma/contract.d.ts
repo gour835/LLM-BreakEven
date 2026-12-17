@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'657ce36b8419d7b35ebd5b279588378c198a65da3143ce62ce60aba21a8d65ec'>;
+  StorageHashBase<'4555ee9bd5524de864927f4d7fcf847dc71234d59b035541118af877e48f62bf'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -485,6 +485,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['AuditRun']['createdAt'];
     email: FieldOutputTypes['public']['AuditRun']['email'];
     id: FieldOutputTypes['public']['AuditRun']['id'];
+    isValidated: FieldOutputTypes['public']['AuditRun']['isValidated'];
     monthlyLLMSpend: FieldOutputTypes['public']['AuditRun']['monthlyLLMSpend'];
     prompt: FieldOutputTypes['public']['AuditRun']['prompt'];
     role: FieldOutputTypes['public']['AuditRun']['role'];
@@ -570,6 +571,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'function';
                     readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly isValidated: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                   readonly many: false;
                 };
@@ -812,6 +823,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly isValidated: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly monthlyLLMSpend: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -847,6 +862,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
+                readonly isValidated: { readonly column: 'isValidated' };
                 readonly monthlyLLMSpend: { readonly column: 'monthlyLLMSpend' };
                 readonly prompt: { readonly column: 'prompt' };
                 readonly role: { readonly column: 'role' };

@@ -55,6 +55,7 @@ model AuditRun {
   role            String?
   monthlyLLMSpend Int?
   companyURL      String?
+  isValidated     Boolean      @default(false)
   lines           IntakeLine[]
   createdAt       DateTime     @default(now())
 }

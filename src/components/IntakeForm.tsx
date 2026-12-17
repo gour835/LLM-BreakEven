@@ -39,18 +39,6 @@ export default function IntakeForm({
 
     const [lines, setLines] = useState<IntakeResult["lines"]>(() => intakeLines);
 
-    async function handleSubmit(
-        _prevState: ActionState,
-        formData: FormData
-    ): Promise<ActionState> {
-        const raw = formData.get("lines");
-        if (typeof raw !== "string") return { error: "Missing lines data." };
-
-        const parsedLines = JSON.parse(raw) as IntakeResult["lines"];
-        console.log("Submitted lines:", parsedLines);
-
-        return { lines: parsedLines };
-    }
     const [state, formAction, isPending] = useActionState<ActionState, FormData>(
         submitIntake,
         {}
@@ -116,8 +104,8 @@ export default function IntakeForm({
                         <div
                             key={idx}
                             className={`overflow-hidden rounded-2xl border transition-colors ${isOpen
-                                ? "border-blue-500/40 bg-white/[0.03] shadow-lg shadow-blue-950/20"
-                                : "border-white/10 bg-white/[0.015] hover:border-white/20"
+                                ? "border-blue-500/40 bg-white/3 shadow-lg shadow-blue-950/20"
+                                : "border-white/10 bg-white/1.5 hover:border-white/20"
                                 }`}
                         >
                             {/* Compact Summary Header (Always visible) */}
@@ -436,7 +424,7 @@ export default function IntakeForm({
                 <button
                     type="submit"
                     disabled={isPending || lines.length === 0}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-blue-800 via-blue-600 to-blue-800 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-linear-to-r from-blue-800 via-blue-600 to-blue-800 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {isPending ? "Working it out…" : "Find savings"}
                 </button>

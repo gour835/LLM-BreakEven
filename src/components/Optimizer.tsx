@@ -1,8 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import type { Suggestion } from "@/lib/suggest";
 import { submitIntake } from "@/app/actions/intake";
-import { IntakeResult } from "@/schema";
 import { useRouter } from "next/navigation";
 
 const examples = [
@@ -16,7 +14,6 @@ type Status = "idle" | "loading" | "done" | "error";
 export default function Optimizer() {
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [lines, setLines] = useState<IntakeResult["lines"]>([]);
   const [error, setError] = useState("");
   const results = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -46,11 +43,11 @@ export default function Optimizer() {
   return (
     <>
   <div className="mx-auto w-full max-w-3xl text-left">
-    <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8">
+    <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/4 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8">
       {/* Subtle top gradient hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-pink-500/50 via-blue-500/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-pink-500/50 to-transparent"
       />
 
       <div className="flex items-center justify-between gap-2">
@@ -87,7 +84,7 @@ export default function Optimizer() {
               key={i}
               type="button"
               onClick={() => setInput(ex)}
-              className="cursor-pointer rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-neutral-300 transition-all hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95"
+              className="cursor-pointer rounded-full border border-white/10 bg-white/4 px-3 py-1 text-xs font-medium text-neutral-300 transition-all hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95"
             >
               Example {i + 1}
             </button>
@@ -97,7 +94,7 @@ export default function Optimizer() {
         <button
           onClick={getResponse}
           disabled={input.trim().length < 15 || status === "loading"}
-          className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-pink-500 via-blue-600 to-orange-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+          className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-linear-to-r from-blue-800 via-blue-600 to-blue-800  px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
         >
           {status === "loading" ? "Working it out…" : "Find savings"}
         </button>
