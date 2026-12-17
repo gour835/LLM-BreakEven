@@ -19,7 +19,7 @@ export const SUPPORTED_MODELS = [
     "llama_groq_flagship",
     "llama_groq_mid",
     "llama_groq_small",
-    "unknown",
+    "unknown"
 ] as const;
 
 export const TASKS = [
@@ -29,6 +29,7 @@ export const TASKS = [
     "code_generation",
     "rag_qa",
     "agentic",
+    "unknown",
 ] as const;
 
 export const QUALITY = [

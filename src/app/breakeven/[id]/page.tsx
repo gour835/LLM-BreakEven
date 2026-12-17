@@ -1,4 +1,4 @@
-import IntakeForm from "@/components/IntakeForm";
+import IntakeSetup from "@/components/IntakeSetup";
 import { Suspense } from "react";
 
 export default function Page(props: {
@@ -15,7 +15,7 @@ async function IntakePage({params}: {params: Promise<{ id: string }>}) {
     const { id } = await params;
 
     return (
-        <IntakeForm id={id} />
+        <IntakeSetup id={id} />
     );
 }
 
