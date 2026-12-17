@@ -15,10 +15,13 @@ database schema for IntakeLines(ai's response for individual task and models, I 
 **Tomorrow:**  Intake form for multiple IntakeLines, the core business economics of this project. Will try to keep up with the docs and the pricings of LLMs <br>
 
 ## Day 3 — 2026-12-17
-**Hours worked:** 5-6 <br>
-**Shipped today:** a new and good looking UI for root(/), /breakeven, and /breakeven/{id} basic form <br>
-database schema for IntakeLines(ai's response for individual task and models, I calls it lines), and AuditRuns, with supabase and prisma intigration and saving the responses in supabase db
+**Hours worked:** 4-5 <br>
+**Shipped today:** a better UI for /breakeven/{id} form with per line data showing and updating, 
 <br>
-**Learned:** how to parse multiple lines of formdata and values into reacts useActionState() <br>
-**Stuck on:** making IntakeForm UI for multiple IntakeLines<br>
-**Tomorrow:**  Intake form for multiple IntakeLines, the core business economics of this project. Will try to keep up with the docs and the pricings of LLMs <br>
+updating the database with the responses from ai after the user validation 
+<br>
+prising_source and model_tier both generated from ai 
+<br>
+**Learned:** suspense and useState boundries in react, real math before appling the logic for business economics <br>
+**Stuck on:** core math for the project, how to calculate the cost, analyse the current cost and recomending the correct model to user<br>
+**Tomorrow:**  try to complete the recomendation part after calculating the cost or current setup and recomended setup, then saving the users information <br>

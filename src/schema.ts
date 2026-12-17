@@ -83,3 +83,6 @@ export const intakeSchema = z.object({
 
 export type IntakeResult = z.infer<typeof intakeSchema>;
 export type WorkloadLine = z.infer<typeof workloadLineSchema>;
+
+export type SupportedModel = (typeof SUPPORTED_MODELS)[number];
+export const SupportedModelSchema = z.enum(SUPPORTED_MODELS);
