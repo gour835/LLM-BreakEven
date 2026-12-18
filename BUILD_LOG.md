@@ -25,3 +25,18 @@ prising_source and model_tier both generated from ai
 **Learned:** suspense and useState boundries in react, real math before appling the logic for business economics <br>
 **Stuck on:** core math for the project, how to calculate the cost, analyse the current cost and recomending the correct model to user<br>
 **Tomorrow:**  try to complete the recomendation part after calculating the cost or current setup and recomended setup, then saving the users information <br>
+
+## Day 4 — 2026-12-18
+**Hours worked:**  <br>
+**Shipped today:** 
+
+<br>
+**Learned:**  <br>
+**Stuck on:** <br>
+**Assumed:** 1.recomending small routing model has to be from the current provider 
+<br>
+2.if the current quality is "must_stay_frontier" it should not recomend small routing source and also should'nt downgrade the model 
+<br>
+3.in small routing models we are only considering the small models from every provider, and not the downgrade from the current model 
+
+**Tomorrow:**  <br>

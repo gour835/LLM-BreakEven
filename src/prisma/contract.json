@@ -8,8 +8,16 @@
       "model": "AuditRun",
       "namespace": "public"
     },
+    "CostReport": {
+      "model": "CostReport",
+      "namespace": "public"
+    },
     "IntakeLine": {
       "model": "IntakeLine",
+      "namespace": "public"
+    },
+    "LineCostReport": {
+      "model": "LineCostReport",
       "namespace": "public"
     }
   },
@@ -23,6 +31,10 @@
               {
                 "name": "model",
                 "value": "model"
+              },
+              {
+                "name": "provider",
+                "value": "provider"
               },
               {
                 "name": "requestsPerMonth",
@@ -124,6 +136,35 @@
               {
                 "name": "llama_groq_small",
                 "value": "llama_groq_small"
+              },
+              {
+                "name": "unknown",
+                "value": "unknown"
+              }
+            ]
+          },
+          "Providers": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "openai",
+                "value": "openai"
+              },
+              {
+                "name": "anthropic",
+                "value": "anthropic"
+              },
+              {
+                "name": "google",
+                "value": "google"
+              },
+              {
+                "name": "deepseek",
+                "value": "deepseek"
+              },
+              {
+                "name": "llama_groq",
+                "value": "llama_groq"
               },
               {
                 "name": "unknown",
@@ -250,6 +291,16 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
               }
             },
             "relations": {
@@ -297,10 +348,212 @@
                 },
                 "role": {
                   "column": "role"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
               "table": "AuditRun"
+            }
+          },
+          "CostReport": {
+            "fields": {
+              "annualSavings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "auditRunId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "committedDiscountRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currentMonthlySpend": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaBatch": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaCaching": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaCommitted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaDowngrade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaRouting": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "monthlySavings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "optimisedMonthlySpend": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshot": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "auditRun": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "auditRunId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AuditRun",
+                  "namespace": "public"
+                }
+              },
+              "lineReports": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "costReportId"
+                  ]
+                },
+                "to": {
+                  "model": "LineCostReport",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "annualSavings": {
+                  "column": "annualSavings"
+                },
+                "auditRunId": {
+                  "column": "auditRunId"
+                },
+                "committedDiscountRate": {
+                  "column": "committedDiscountRate"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currentMonthlySpend": {
+                  "column": "currentMonthlySpend"
+                },
+                "deltaBatch": {
+                  "column": "deltaBatch"
+                },
+                "deltaCaching": {
+                  "column": "deltaCaching"
+                },
+                "deltaCommitted": {
+                  "column": "deltaCommitted"
+                },
+                "deltaDowngrade": {
+                  "column": "deltaDowngrade"
+                },
+                "deltaRouting": {
+                  "column": "deltaRouting"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "monthlySavings": {
+                  "column": "monthlySavings"
+                },
+                "optimisedMonthlySpend": {
+                  "column": "optimisedMonthlySpend"
+                },
+                "snapshot": {
+                  "column": "snapshot"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CostReport"
             }
           },
           "IntakeLine": {
@@ -329,7 +582,7 @@
               "batchableShare": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/float8@1",
                   "kind": "scalar"
                 }
               },
@@ -381,6 +634,12 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Providers",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "quality": {
@@ -399,7 +658,7 @@
               "repeatedPrefixShare": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/float8@1",
                   "kind": "scalar"
                 }
               },
@@ -421,6 +680,16 @@
                   "entityName": "Task",
                   "namespaceId": "public",
                   "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -482,10 +751,248 @@
                 },
                 "task": {
                   "column": "task"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
               "table": "IntakeLine"
+            }
+          },
+          "LineCostReport": {
+            "fields": {
+              "assumptions": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "baselineCost": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "costReportId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deltaBatch": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaCaching": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaCommitted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaDowngrade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "deltaRouting": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "downgradeModel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Model",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "finalCost": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "intakeLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "smallRoutingModel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Model",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "topOptions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalSavings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "costReport": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "costReportId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CostReport",
+                  "namespace": "public"
+                }
+              },
+              "intakeLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "intakeLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "IntakeLine",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assumptions": {
+                  "column": "assumptions"
+                },
+                "baselineCost": {
+                  "column": "baselineCost"
+                },
+                "costReportId": {
+                  "column": "costReportId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "deltaBatch": {
+                  "column": "deltaBatch"
+                },
+                "deltaCaching": {
+                  "column": "deltaCaching"
+                },
+                "deltaCommitted": {
+                  "column": "deltaCommitted"
+                },
+                "deltaDowngrade": {
+                  "column": "deltaDowngrade"
+                },
+                "deltaRouting": {
+                  "column": "deltaRouting"
+                },
+                "downgradeModel": {
+                  "column": "downgradeModel"
+                },
+                "finalCost": {
+                  "column": "finalCost"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intakeLineId": {
+                  "column": "intakeLineId"
+                },
+                "smallRoutingModel": {
+                  "column": "smallRoutingModel"
+                },
+                "topOptions": {
+                  "column": "topOptions"
+                },
+                "totalSavings": {
+                  "column": "totalSavings"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "LineCostReport"
             }
           }
         }
@@ -558,6 +1065,14 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [],
@@ -569,11 +1084,165 @@
               },
               "uniques": []
             },
+            "CostReport": {
+              "columns": {
+                "annualSavings": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "auditRunId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "committedDiscountRate": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0.2
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currentMonthlySpend": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "deltaBatch": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaCaching": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaCommitted": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaDowngrade": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaRouting": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "monthlySavings": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "optimisedMonthlySpend": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "snapshot": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "auditRunId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "auditRunId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CostReport"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AuditRun"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "auditRunId"
+                  ]
+                }
+              ]
+            },
             "IntakeLine": {
               "checks": [
                 {
-                  "expression": "array_remove(\"inferredFields\", NULL) <@ '{\"model\",\"requestsPerMonth\",\"avgInputTokens\",\"avgOutputTokens\",\"task\",\"quality\",\"repeatedPrefixShare\",\"batchableShare\"}'",
-                  "name": "IntakeLine_inferredFields_check_1c9a26d2",
+                  "expression": "array_remove(\"inferredFields\", NULL) <@ '{\"model\",\"provider\",\"requestsPerMonth\",\"avgInputTokens\",\"avgOutputTokens\",\"task\",\"quality\",\"repeatedPrefixShare\",\"batchableShare\"}'",
+                  "name": "IntakeLine_inferredFields_check_5311a275",
                   "prefix": "IntakeLine_inferredFields_check"
                 },
                 {
@@ -585,6 +1254,11 @@
                   "expression": "\"model\" IN ('openai_flagship', 'openai_mid', 'openai_small', 'anthropic_flagship', 'anthropic_mid', 'anthropic_small', 'google_flagship', 'google_mid', 'google_small', 'mistral_flagship', 'mistral_mid', 'mistral_small', 'deepseek_flagship', 'deepseek_small', 'llama_groq_flagship', 'llama_groq_mid', 'llama_groq_small', 'unknown')",
                   "name": "IntakeLine_model_check_14887a8a",
                   "prefix": "IntakeLine_model_check"
+                },
+                {
+                  "expression": "\"provider\" IN ('openai', 'anthropic', 'google', 'deepseek', 'llama_groq', 'unknown')",
+                  "name": "IntakeLine_provider_check_3eb703f0",
+                  "prefix": "IntakeLine_provider_check"
                 },
                 {
                   "expression": "\"quality\" IN ('must_stay_frontier', 'good_enough', 'cheapest_that_works')",
@@ -614,8 +1288,12 @@
                   "nullable": true
                 },
                 "batchableShare": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": true
                 },
                 "id": {
@@ -660,7 +1338,13 @@
                 "provider": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Providers",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "quality": {
                   "codecId": "pg/text@1",
@@ -674,8 +1358,12 @@
                   }
                 },
                 "repeatedPrefixShare": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": true
                 },
                 "requestsPerMonth": {
@@ -692,6 +1380,14 @@
                     "entityName": "Task",
                     "namespaceId": "public",
                     "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
                   }
                 }
               },
@@ -732,6 +1428,227 @@
                 ]
               },
               "uniques": []
+            },
+            "LineCostReport": {
+              "checks": [
+                {
+                  "expression": "array_position(\"assumptions\", NULL) IS NULL",
+                  "name": "LineCostReport_assumptions_elem_not_null_76c332cc",
+                  "prefix": "LineCostReport_assumptions_elem_not_null"
+                },
+                {
+                  "expression": "\"downgradeModel\" IN ('openai_flagship', 'openai_mid', 'openai_small', 'anthropic_flagship', 'anthropic_mid', 'anthropic_small', 'google_flagship', 'google_mid', 'google_small', 'mistral_flagship', 'mistral_mid', 'mistral_small', 'deepseek_flagship', 'deepseek_small', 'llama_groq_flagship', 'llama_groq_mid', 'llama_groq_small', 'unknown')",
+                  "name": "LineCostReport_downgradeModel_check_ee32b03f",
+                  "prefix": "LineCostReport_downgradeModel_check"
+                },
+                {
+                  "expression": "\"smallRoutingModel\" IN ('openai_flagship', 'openai_mid', 'openai_small', 'anthropic_flagship', 'anthropic_mid', 'anthropic_small', 'google_flagship', 'google_mid', 'google_small', 'mistral_flagship', 'mistral_mid', 'mistral_small', 'deepseek_flagship', 'deepseek_small', 'llama_groq_flagship', 'llama_groq_mid', 'llama_groq_small', 'unknown')",
+                  "name": "LineCostReport_smallRoutingModel_check_b1786e6a",
+                  "prefix": "LineCostReport_smallRoutingModel_check"
+                }
+              ],
+              "columns": {
+                "assumptions": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "baselineCost": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "costReportId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "deltaBatch": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaCaching": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaCommitted": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaDowngrade": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "deltaRouting": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "downgradeModel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Model",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "finalCost": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "intakeLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "smallRoutingModel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Model",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "topOptions": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": false
+                },
+                "totalSavings": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "LineCostReport_costReportId_idx_1cba8726"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "costReportId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "LineCostReport"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CostReport"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "intakeLineId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "intakeLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "LineCostReport"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "IntakeLine"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "costReportId"
+                  ],
+                  "name": "LineCostReport_costReportId_idx_1cba8726",
+                  "prefix": "LineCostReport_costReportId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "intakeLineId"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -739,6 +1656,7 @@
               "kind": "valueSet",
               "values": [
                 "model",
+                "provider",
                 "requestsPerMonth",
                 "avgInputTokens",
                 "avgOutputTokens",
@@ -771,6 +1689,17 @@
                 "unknown"
               ]
             },
+            "Providers": {
+              "kind": "valueSet",
+              "values": [
+                "openai",
+                "anthropic",
+                "google",
+                "deepseek",
+                "llama_groq",
+                "unknown"
+              ]
+            },
             "Quality": {
               "kind": "valueSet",
               "values": [
@@ -797,7 +1726,98 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4555ee9bd5524de864927f4d7fcf847dc71234d59b035541118af877e48f62bf"
+    "storageHash": "40b9e4a04f454d1b1a199f72e973565f9666b3022bd904e2154f942c893ada3e"
+  },
+  "execution": {
+    "executionHash": "bb4fb23dd7e8ed89f63e7aaf986d4eeea9f5c1e2cc6cd108405957c58eaad251",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "AuditRun",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "CostReport",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "IntakeLine",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "LineCostReport",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -1,10 +1,13 @@
 import { Suspense } from "react";
-import Reports from "@/components/Reports";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { getReport } from "@/app/actions/action";
+import { CostReportView } from "@/components/CostReportview";
 
 export default function Page({
-    params
+    params,
 }: {
-    params: Promise<{ id: string }>
+    params: Promise<{ id: string }>;
 }) {
     return (
         <Suspense fallback={<p>Loading report...</p>}>
@@ -14,11 +17,18 @@ export default function Page({
 }
 
 async function ReportContent({
-    params
+    params,
 }: {
-    params: Promise<{ id: string }>
+    params: Promise<{ id: string }>;
 }) {
-    const { id } = await params;
+    await connection();
 
-    return <Reports id={id} />;
+    const { id } = await params;
+    const result = await getReport(id);
+
+    if (!result.success) {
+        notFound();
+    }
+
+    return <CostReportView id={id} report={result.report} />;
 }

@@ -36,8 +36,18 @@ enum Quality {
   cheapest_that_works
 }
 
+enum Providers {
+  openai
+  anthropic
+  google
+  deepseek
+  llama_groq
+  unknown
+}
+
 enum Inferred {
   model
+  provider
   requestsPerMonth
   avgInputTokens
   avgOutputTokens
@@ -48,31 +58,75 @@ enum Inferred {
 }
 
 model AuditRun {
-  id              Uuid         @id @default(sql`gen_random_uuid()`)
+  id              Uuid               @id @default(sql`gen_random_uuid()`)
   prompt          String
   email           String?
   companyName     String?
   role            String?
   monthlyLLMSpend Int?
   companyURL      String?
-  isValidated     Boolean      @default(false)
+  isValidated     Boolean            @default(false)
   lines           IntakeLine[]
-  createdAt       DateTime     @default(now())
+  createdAt       DateTime           @default(now())
+  updatedAt       temporal.UpdatedAt
 }
 
 model IntakeLine {
-  id                  Uuid       @id @default(sql`gen_random_uuid()`)
+  id                  Uuid               @id @default(sql`gen_random_uuid()`)
   auditRunId          Uuid
-  auditRun            AuditRun   @relation(fields: [auditRunId], references: [id])
+  auditRun            AuditRun           @relation(fields: [auditRunId], references: [id])
   label               String
-  provider            String
+  provider            Providers
   model               Model
   requestsPerMonth    Int?
   avgInputTokens      Int?
   avgOutputTokens     Int?
   task                Task?
   quality             Quality?
-  repeatedPrefixShare Int?
-  batchableShare      Int?
+  repeatedPrefixShare Float?             @default(0)
+  batchableShare      Float?             @default(0)
   inferredFields      Inferred[]
+  updatedAt           temporal.UpdatedAt
+}
+
+model CostReport {
+  id                    Uuid               @id @default(sql`gen_random_uuid()`)
+  auditRunId            Uuid               @unique
+  auditRun              AuditRun           @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+  currentMonthlySpend   Float?
+  optimisedMonthlySpend Float?
+  monthlySavings        Float?
+  annualSavings         Float?
+  deltaDowngrade        Float              @default(0)
+  deltaRouting          Float              @default(0)
+  deltaCaching          Float              @default(0)
+  deltaBatch            Float              @default(0)
+  deltaCommitted        Float              @default(0)
+  committedDiscountRate Float              @default(0.2)
+  snapshot              Json // Full report object (headlines, leverTotals, lines)
+  lineReports           LineCostReport[]
+  createdAt             DateTime           @default(now())
+  updatedAt             temporal.UpdatedAt
+}
+
+model LineCostReport {
+  id                Uuid               @id @default(sql`gen_random_uuid()`)
+  costReportId      Uuid
+  costReport        CostReport         @relation(fields: [costReportId], references: [id], onDelete: Cascade)
+  intakeLineId      Uuid               @unique
+  intakeLine        IntakeLine         @relation(fields: [intakeLineId], references: [id], onDelete: Cascade)
+  baselineCost      Float?
+  finalCost         Float?
+  totalSavings      Float?
+  deltaDowngrade    Float              @default(0)
+  deltaRouting      Float              @default(0)
+  deltaCaching      Float              @default(0)
+  deltaBatch        Float              @default(0)
+  deltaCommitted    Float              @default(0)
+  downgradeModel    Model?
+  smallRoutingModel Model?
+  topOptions        Json // ModelOption[] for the Top 3 comparison table
+  assumptions       String[]
+  createdAt         DateTime           @default(now())
+  updatedAt         temporal.UpdatedAt
 }

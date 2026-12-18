@@ -28,6 +28,15 @@ const QUALITIES = [
     "cheapest_that_works",
 ] as const;
 
+const PROVIDERS=[
+    "openai",
+    "anthropic",
+    "google",
+    "deepseek",
+    "llama_groq",
+    "unknown"
+] as const;
+
 export default function IntakeForm({
     intakeLines,
     intakeId
@@ -95,8 +104,8 @@ export default function IntakeForm({
 
                 {lines.map((line, idx) => {
                     const isOpen = expandedIdx === idx;
-                    const inputClass =`mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-blue-500/60 focus:bg-black/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20`;
-                    const inferredClass =`mt-1.5 w-full rounded-xl border border-dashed border-amber-500 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-blue-500/60 focus:bg-black/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20`;
+                    const inputClass = `mt-1.5 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-blue-500/60 focus:bg-black/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20`;
+                    const inferredClass = `mt-1.5 w-full rounded-xl border border-dashed border-amber-500 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-blue-500/60 focus:bg-black/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20`;
                     const labelClass =
                         "block text-xs font-medium uppercase tracking-wider text-neutral-400";
 
@@ -219,7 +228,7 @@ export default function IntakeForm({
                                                         (e.target.value || undefined) as LineItem["model"]
                                                     )
                                                 }
-                                                className={line.inferredFields.includes('model')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('model') ? inferredClass : inputClass}
                                             >
                                                 <option value="">Select Model</option>
                                                 {SUPPORTED_MODELS.map((model, modelIdx) => (
@@ -234,14 +243,26 @@ export default function IntakeForm({
                                             <label htmlFor={`provider-${idx}`} className={labelClass}>
                                                 Provider
                                             </label>
-                                            <input
-                                                id={`provider-${idx}`}
+                                           
+                                            <select
+                                                id={`model-${idx}`}
                                                 value={line.provider ?? ""}
-                                                maxLength={100}
-                                                onChange={(e) => updateLine(idx, "provider", e.target.value)}
-                                                placeholder="eg. Google"
-                                                className={inputClass}
-                                            />
+                                                onChange={(e) =>
+                                                    updateLine(
+                                                        idx,
+                                                        "provider",
+                                                        (e.target.value || undefined) as LineItem["provider"]
+                                                    )
+                                                }
+                                                className={line.inferredFields.includes('provider') ? inferredClass : inputClass}
+                                            >
+                                                <option value="">Select Model</option>
+                                                {PROVIDERS.map((model, modelIdx) => (
+                                                    <option key={modelIdx} value={model}>
+                                                        {model}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </div>
                                     </div>
 
@@ -267,7 +288,7 @@ export default function IntakeForm({
                                                     )
                                                 }
                                                 placeholder="eg. 500000"
-                                                className={line.inferredFields.includes('requestsPerMonth')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('requestsPerMonth') ? inferredClass : inputClass}
                                             />
                                         </div>
 
@@ -291,7 +312,7 @@ export default function IntakeForm({
                                                     )
                                                 }
                                                 placeholder="eg. 1200"
-                                                className={line.inferredFields.includes('avgInputTokens')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('avgInputTokens') ? inferredClass : inputClass}
                                             />
                                         </div>
 
@@ -315,7 +336,7 @@ export default function IntakeForm({
                                                     )
                                                 }
                                                 placeholder="eg. 3000"
-                                                className={line.inferredFields.includes('avgOutputTokens')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('avgOutputTokens') ? inferredClass : inputClass}
                                             />
                                         </div>
                                     </div>
@@ -332,7 +353,7 @@ export default function IntakeForm({
                                                 onChange={(e) =>
                                                     updateLine(idx, "task", e.target.value as LineItem["task"])
                                                 }
-                                                className={line.inferredFields.includes('task')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('task') ? inferredClass : inputClass}
                                             >
                                                 {TASKS.map((t) => (
                                                     <option value={t} key={t}>
@@ -356,7 +377,7 @@ export default function IntakeForm({
                                                         (e.target.value || undefined) as LineItem["quality"]
                                                     )
                                                 }
-                                               className={line.inferredFields.includes('quality')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('quality') ? inferredClass : inputClass}
                                             >
                                                 <option value="">Select Quality</option>
                                                 {QUALITIES.map((q) => (
@@ -378,6 +399,8 @@ export default function IntakeForm({
                                                 id={`repeated-prefix-share-${idx}`}
                                                 type="number"
                                                 min={0}
+                                                max={1}
+                                                step='0.1'
                                                 value={line.repeatedPrefixShare ?? 0}
                                                 onChange={(e) =>
                                                     updateLine(
@@ -386,7 +409,7 @@ export default function IntakeForm({
                                                         Number(e.target.value) || 0
                                                     )
                                                 }
-                                                className={line.inferredFields.includes('repeatedPrefixShare')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('repeatedPrefixShare') ? inferredClass : inputClass}
                                             />
                                         </div>
 
@@ -401,6 +424,8 @@ export default function IntakeForm({
                                                 id={`batchable-share-${idx}`}
                                                 type="number"
                                                 min={0}
+                                                max={1}
+                                                step='0.1'
                                                 value={line.batchableShare ?? 0}
                                                 onChange={(e) =>
                                                     updateLine(
@@ -409,7 +434,7 @@ export default function IntakeForm({
                                                         Number(e.target.value) || 0
                                                     )
                                                 }
-                                                className={line.inferredFields.includes('batchableShare')?inferredClass:inputClass}
+                                                className={line.inferredFields.includes('batchableShare') ? inferredClass : inputClass}
                                             />
                                         </div>
                                     </div>

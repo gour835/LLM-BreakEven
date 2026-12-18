@@ -18,8 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4555ee9bd5524de864927f4d7fcf847dc71234d59b035541118af877e48f62bf'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+  StorageHashBase<'40b9e4a04f454d1b1a199f72e973565f9666b3022bd904e2154f942c893ada3e'>;
+export type ExecutionHash =
+  ExecutionHashBase<'bb4fb23dd7e8ed89f63e7aaf986d4eeea9f5c1e2cc6cd108405957c58eaad251'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -276,6 +277,7 @@ type FieldTypeOverrides = {
         readonly inferredFields: {
           readonly output:
             | 'model'
+            | 'provider'
             | 'requestsPerMonth'
             | 'avgInputTokens'
             | 'avgOutputTokens'
@@ -285,6 +287,7 @@ type FieldTypeOverrides = {
             | 'batchableShare';
           readonly input:
             | 'model'
+            | 'provider'
             | 'requestsPerMonth'
             | 'avgInputTokens'
             | 'avgOutputTokens'
@@ -333,6 +336,11 @@ type FieldTypeOverrides = {
             | 'llama_groq_small'
             | 'unknown';
         };
+        readonly provider: {
+          readonly output:
+            'openai' | 'anthropic' | 'google' | 'deepseek' | 'llama_groq' | 'unknown';
+          readonly input: 'openai' | 'anthropic' | 'google' | 'deepseek' | 'llama_groq' | 'unknown';
+        };
         readonly quality: {
           readonly output: 'must_stay_frontier' | 'good_enough' | 'cheapest_that_works';
           readonly input: 'must_stay_frontier' | 'good_enough' | 'cheapest_that_works';
@@ -353,6 +361,88 @@ type FieldTypeOverrides = {
             | 'code_generation'
             | 'rag_qa'
             | 'agentic'
+            | 'unknown';
+        };
+      };
+      readonly LineCostReport: {
+        readonly downgradeModel: {
+          readonly output:
+            | 'openai_flagship'
+            | 'openai_mid'
+            | 'openai_small'
+            | 'anthropic_flagship'
+            | 'anthropic_mid'
+            | 'anthropic_small'
+            | 'google_flagship'
+            | 'google_mid'
+            | 'google_small'
+            | 'mistral_flagship'
+            | 'mistral_mid'
+            | 'mistral_small'
+            | 'deepseek_flagship'
+            | 'deepseek_small'
+            | 'llama_groq_flagship'
+            | 'llama_groq_mid'
+            | 'llama_groq_small'
+            | 'unknown';
+          readonly input:
+            | 'openai_flagship'
+            | 'openai_mid'
+            | 'openai_small'
+            | 'anthropic_flagship'
+            | 'anthropic_mid'
+            | 'anthropic_small'
+            | 'google_flagship'
+            | 'google_mid'
+            | 'google_small'
+            | 'mistral_flagship'
+            | 'mistral_mid'
+            | 'mistral_small'
+            | 'deepseek_flagship'
+            | 'deepseek_small'
+            | 'llama_groq_flagship'
+            | 'llama_groq_mid'
+            | 'llama_groq_small'
+            | 'unknown';
+        };
+        readonly smallRoutingModel: {
+          readonly output:
+            | 'openai_flagship'
+            | 'openai_mid'
+            | 'openai_small'
+            | 'anthropic_flagship'
+            | 'anthropic_mid'
+            | 'anthropic_small'
+            | 'google_flagship'
+            | 'google_mid'
+            | 'google_small'
+            | 'mistral_flagship'
+            | 'mistral_mid'
+            | 'mistral_small'
+            | 'deepseek_flagship'
+            | 'deepseek_small'
+            | 'llama_groq_flagship'
+            | 'llama_groq_mid'
+            | 'llama_groq_small'
+            | 'unknown';
+          readonly input:
+            | 'openai_flagship'
+            | 'openai_mid'
+            | 'openai_small'
+            | 'anthropic_flagship'
+            | 'anthropic_mid'
+            | 'anthropic_small'
+            | 'google_flagship'
+            | 'google_mid'
+            | 'google_small'
+            | 'mistral_flagship'
+            | 'mistral_mid'
+            | 'mistral_small'
+            | 'deepseek_flagship'
+            | 'deepseek_small'
+            | 'llama_groq_flagship'
+            | 'llama_groq_mid'
+            | 'llama_groq_small'
             | 'unknown';
         };
       };
@@ -381,6 +471,7 @@ type ColumnTypeOverrides = {
       readonly inferredFields: {
         readonly output:
           | 'model'
+          | 'provider'
           | 'requestsPerMonth'
           | 'avgInputTokens'
           | 'avgOutputTokens'
@@ -390,6 +481,7 @@ type ColumnTypeOverrides = {
           | 'batchableShare';
         readonly input:
           | 'model'
+          | 'provider'
           | 'requestsPerMonth'
           | 'avgInputTokens'
           | 'avgOutputTokens'
@@ -438,6 +530,10 @@ type ColumnTypeOverrides = {
           | 'llama_groq_small'
           | 'unknown';
       };
+      readonly provider: {
+        readonly output: 'openai' | 'anthropic' | 'google' | 'deepseek' | 'llama_groq' | 'unknown';
+        readonly input: 'openai' | 'anthropic' | 'google' | 'deepseek' | 'llama_groq' | 'unknown';
+      };
       readonly quality: {
         readonly output: 'must_stay_frontier' | 'good_enough' | 'cheapest_that_works';
         readonly input: 'must_stay_frontier' | 'good_enough' | 'cheapest_that_works';
@@ -458,6 +554,88 @@ type ColumnTypeOverrides = {
           | 'code_generation'
           | 'rag_qa'
           | 'agentic'
+          | 'unknown';
+      };
+    };
+    readonly LineCostReport: {
+      readonly downgradeModel: {
+        readonly output:
+          | 'openai_flagship'
+          | 'openai_mid'
+          | 'openai_small'
+          | 'anthropic_flagship'
+          | 'anthropic_mid'
+          | 'anthropic_small'
+          | 'google_flagship'
+          | 'google_mid'
+          | 'google_small'
+          | 'mistral_flagship'
+          | 'mistral_mid'
+          | 'mistral_small'
+          | 'deepseek_flagship'
+          | 'deepseek_small'
+          | 'llama_groq_flagship'
+          | 'llama_groq_mid'
+          | 'llama_groq_small'
+          | 'unknown';
+        readonly input:
+          | 'openai_flagship'
+          | 'openai_mid'
+          | 'openai_small'
+          | 'anthropic_flagship'
+          | 'anthropic_mid'
+          | 'anthropic_small'
+          | 'google_flagship'
+          | 'google_mid'
+          | 'google_small'
+          | 'mistral_flagship'
+          | 'mistral_mid'
+          | 'mistral_small'
+          | 'deepseek_flagship'
+          | 'deepseek_small'
+          | 'llama_groq_flagship'
+          | 'llama_groq_mid'
+          | 'llama_groq_small'
+          | 'unknown';
+      };
+      readonly smallRoutingModel: {
+        readonly output:
+          | 'openai_flagship'
+          | 'openai_mid'
+          | 'openai_small'
+          | 'anthropic_flagship'
+          | 'anthropic_mid'
+          | 'anthropic_small'
+          | 'google_flagship'
+          | 'google_mid'
+          | 'google_small'
+          | 'mistral_flagship'
+          | 'mistral_mid'
+          | 'mistral_small'
+          | 'deepseek_flagship'
+          | 'deepseek_small'
+          | 'llama_groq_flagship'
+          | 'llama_groq_mid'
+          | 'llama_groq_small'
+          | 'unknown';
+        readonly input:
+          | 'openai_flagship'
+          | 'openai_mid'
+          | 'openai_small'
+          | 'anthropic_flagship'
+          | 'anthropic_mid'
+          | 'anthropic_small'
+          | 'google_flagship'
+          | 'google_mid'
+          | 'google_small'
+          | 'mistral_flagship'
+          | 'mistral_mid'
+          | 'mistral_small'
+          | 'deepseek_flagship'
+          | 'deepseek_small'
+          | 'llama_groq_flagship'
+          | 'llama_groq_mid'
+          | 'llama_groq_small'
           | 'unknown';
       };
     };
@@ -489,8 +667,29 @@ export namespace Models {
     monthlyLLMSpend: FieldOutputTypes['public']['AuditRun']['monthlyLLMSpend'];
     prompt: FieldOutputTypes['public']['AuditRun']['prompt'];
     role: FieldOutputTypes['public']['AuditRun']['role'];
+    updatedAt: FieldOutputTypes['public']['AuditRun']['updatedAt'];
     lines: public_IntakeLine[];
     readonly [RelationKeys]?: 'lines';
+  };
+  export type public_CostReport = {
+    annualSavings: FieldOutputTypes['public']['CostReport']['annualSavings'];
+    auditRunId: FieldOutputTypes['public']['CostReport']['auditRunId'];
+    committedDiscountRate: FieldOutputTypes['public']['CostReport']['committedDiscountRate'];
+    createdAt: FieldOutputTypes['public']['CostReport']['createdAt'];
+    currentMonthlySpend: FieldOutputTypes['public']['CostReport']['currentMonthlySpend'];
+    deltaBatch: FieldOutputTypes['public']['CostReport']['deltaBatch'];
+    deltaCaching: FieldOutputTypes['public']['CostReport']['deltaCaching'];
+    deltaCommitted: FieldOutputTypes['public']['CostReport']['deltaCommitted'];
+    deltaDowngrade: FieldOutputTypes['public']['CostReport']['deltaDowngrade'];
+    deltaRouting: FieldOutputTypes['public']['CostReport']['deltaRouting'];
+    id: FieldOutputTypes['public']['CostReport']['id'];
+    monthlySavings: FieldOutputTypes['public']['CostReport']['monthlySavings'];
+    optimisedMonthlySpend: FieldOutputTypes['public']['CostReport']['optimisedMonthlySpend'];
+    snapshot: FieldOutputTypes['public']['CostReport']['snapshot'];
+    updatedAt: FieldOutputTypes['public']['CostReport']['updatedAt'];
+    auditRun: public_AuditRun;
+    lineReports: public_LineCostReport[];
+    readonly [RelationKeys]?: 'auditRun' | 'lineReports';
   };
   export type public_IntakeLine = {
     auditRunId: FieldOutputTypes['public']['IntakeLine']['auditRunId'];
@@ -506,15 +705,40 @@ export namespace Models {
     repeatedPrefixShare: FieldOutputTypes['public']['IntakeLine']['repeatedPrefixShare'];
     requestsPerMonth: FieldOutputTypes['public']['IntakeLine']['requestsPerMonth'];
     task: FieldOutputTypes['public']['IntakeLine']['task'];
+    updatedAt: FieldOutputTypes['public']['IntakeLine']['updatedAt'];
     auditRun: public_AuditRun;
     readonly [RelationKeys]?: 'auditRun';
+  };
+  export type public_LineCostReport = {
+    assumptions: FieldOutputTypes['public']['LineCostReport']['assumptions'];
+    baselineCost: FieldOutputTypes['public']['LineCostReport']['baselineCost'];
+    costReportId: FieldOutputTypes['public']['LineCostReport']['costReportId'];
+    createdAt: FieldOutputTypes['public']['LineCostReport']['createdAt'];
+    deltaBatch: FieldOutputTypes['public']['LineCostReport']['deltaBatch'];
+    deltaCaching: FieldOutputTypes['public']['LineCostReport']['deltaCaching'];
+    deltaCommitted: FieldOutputTypes['public']['LineCostReport']['deltaCommitted'];
+    deltaDowngrade: FieldOutputTypes['public']['LineCostReport']['deltaDowngrade'];
+    deltaRouting: FieldOutputTypes['public']['LineCostReport']['deltaRouting'];
+    downgradeModel: FieldOutputTypes['public']['LineCostReport']['downgradeModel'];
+    finalCost: FieldOutputTypes['public']['LineCostReport']['finalCost'];
+    id: FieldOutputTypes['public']['LineCostReport']['id'];
+    intakeLineId: FieldOutputTypes['public']['LineCostReport']['intakeLineId'];
+    smallRoutingModel: FieldOutputTypes['public']['LineCostReport']['smallRoutingModel'];
+    topOptions: FieldOutputTypes['public']['LineCostReport']['topOptions'];
+    totalSavings: FieldOutputTypes['public']['LineCostReport']['totalSavings'];
+    updatedAt: FieldOutputTypes['public']['LineCostReport']['updatedAt'];
+    costReport: public_CostReport;
+    intakeLine: public_IntakeLine;
+    readonly [RelationKeys]?: 'costReport' | 'intakeLine';
   };
 }
 
 export declare const models: {
   public: {
     AuditRun: Models.public_AuditRun;
+    CostReport: Models.public_CostReport;
     IntakeLine: Models.public_IntakeLine;
+    LineCostReport: Models.public_LineCostReport;
   };
 };
 
@@ -602,11 +826,160 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly CostReport: {
+              columns: {
+                readonly annualSavings: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly auditRunId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly committedDiscountRate: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0.2>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currentMonthlySpend: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deltaBatch: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaCaching: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaCommitted: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaDowngrade: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaRouting: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly monthlySavings: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly optimisedMonthlySpend: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly snapshot: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['auditRunId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CostReport';
+                    readonly columns: readonly ['auditRunId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AuditRun';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly IntakeLine: {
               columns: {
@@ -629,9 +1002,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly batchableShare: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
                   readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -675,9 +1052,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly repeatedPrefixShare: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
                   readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly requestsPerMonth: {
@@ -690,6 +1071,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -718,12 +1106,182 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly LineCostReport: {
+              columns: {
+                readonly assumptions: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly baselineCost: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly costReportId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deltaBatch: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaCaching: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaCommitted: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaDowngrade: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly deltaRouting: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly downgradeModel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly finalCost: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly intakeLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly smallRoutingModel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topOptions: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly totalSavings: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['intakeLineId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LineCostReport_costReportId_idx_1cba8726';
+                  readonly prefix: 'LineCostReport_costReportId_idx';
+                  readonly columns: readonly ['costReportId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LineCostReport';
+                    readonly columns: readonly ['costReportId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CostReport';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LineCostReport';
+                    readonly columns: readonly ['intakeLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'IntakeLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly Inferred: {
               readonly kind: 'valueSet';
               readonly values: readonly [
                 'model',
+                'provider',
                 'requestsPerMonth',
                 'avgInputTokens',
                 'avgOutputTokens',
@@ -753,6 +1311,17 @@ type ContractBase = Omit<
                 'llama_groq_flagship',
                 'llama_groq_mid',
                 'llama_groq_small',
+                'unknown',
+              ];
+            };
+            readonly Providers: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'openai',
+                'anthropic',
+                'google',
+                'deepseek',
+                'llama_groq',
                 'unknown',
               ];
             };
@@ -788,9 +1357,17 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly AuditRun: { readonly namespace: 'public' & NamespaceId; readonly model: 'AuditRun' };
+    readonly CostReport: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CostReport';
+    };
     readonly IntakeLine: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'IntakeLine';
+    };
+    readonly LineCostReport: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LineCostReport';
     };
   };
   readonly domain: {
@@ -839,6 +1416,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
             };
             readonly relations: {
               readonly lines: {
@@ -866,6 +1451,125 @@ type ContractBase = Omit<
                 readonly monthlyLLMSpend: { readonly column: 'monthlyLLMSpend' };
                 readonly prompt: { readonly column: 'prompt' };
                 readonly role: { readonly column: 'role' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly CostReport: {
+            readonly fields: {
+              readonly annualSavings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly auditRunId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly committedDiscountRate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currentMonthlySpend: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaBatch: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaCaching: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaCommitted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaDowngrade: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaRouting: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly monthlySavings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly optimisedMonthlySpend: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly snapshot: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly auditRun: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AuditRun';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['auditRunId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lineReports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LineCostReport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['costReportId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CostReport';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly annualSavings: { readonly column: 'annualSavings' };
+                readonly auditRunId: { readonly column: 'auditRunId' };
+                readonly committedDiscountRate: { readonly column: 'committedDiscountRate' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currentMonthlySpend: { readonly column: 'currentMonthlySpend' };
+                readonly deltaBatch: { readonly column: 'deltaBatch' };
+                readonly deltaCaching: { readonly column: 'deltaCaching' };
+                readonly deltaCommitted: { readonly column: 'deltaCommitted' };
+                readonly deltaDowngrade: { readonly column: 'deltaDowngrade' };
+                readonly deltaRouting: { readonly column: 'deltaRouting' };
+                readonly id: { readonly column: 'id' };
+                readonly monthlySavings: { readonly column: 'monthlySavings' };
+                readonly optimisedMonthlySpend: { readonly column: 'optimisedMonthlySpend' };
+                readonly snapshot: { readonly column: 'snapshot' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -885,7 +1589,7 @@ type ContractBase = Omit<
               };
               readonly batchableShare: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -914,7 +1618,7 @@ type ContractBase = Omit<
               };
               readonly repeatedPrefixShare: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
               readonly requestsPerMonth: {
                 readonly nullable: true;
@@ -923,6 +1627,14 @@ type ContractBase = Omit<
               readonly task: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
             };
             readonly relations: {
@@ -956,6 +1668,137 @@ type ContractBase = Omit<
                 readonly repeatedPrefixShare: { readonly column: 'repeatedPrefixShare' };
                 readonly requestsPerMonth: { readonly column: 'requestsPerMonth' };
                 readonly task: { readonly column: 'task' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly LineCostReport: {
+            readonly fields: {
+              readonly assumptions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly baselineCost: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly costReportId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deltaBatch: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaCaching: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaCommitted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaDowngrade: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly deltaRouting: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly downgradeModel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly finalCost: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly intakeLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly smallRoutingModel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topOptions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly totalSavings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly costReport: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CostReport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['costReportId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly intakeLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'IntakeLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['intakeLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LineCostReport';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assumptions: { readonly column: 'assumptions' };
+                readonly baselineCost: { readonly column: 'baselineCost' };
+                readonly costReportId: { readonly column: 'costReportId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deltaBatch: { readonly column: 'deltaBatch' };
+                readonly deltaCaching: { readonly column: 'deltaCaching' };
+                readonly deltaCommitted: { readonly column: 'deltaCommitted' };
+                readonly deltaDowngrade: { readonly column: 'deltaDowngrade' };
+                readonly deltaRouting: { readonly column: 'deltaRouting' };
+                readonly downgradeModel: { readonly column: 'downgradeModel' };
+                readonly finalCost: { readonly column: 'finalCost' };
+                readonly id: { readonly column: 'id' };
+                readonly intakeLineId: { readonly column: 'intakeLineId' };
+                readonly smallRoutingModel: { readonly column: 'smallRoutingModel' };
+                readonly topOptions: { readonly column: 'topOptions' };
+                readonly totalSavings: { readonly column: 'totalSavings' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -965,6 +1808,7 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'model'; readonly value: 'model' },
+              { readonly name: 'provider'; readonly value: 'provider' },
               { readonly name: 'requestsPerMonth'; readonly value: 'requestsPerMonth' },
               { readonly name: 'avgInputTokens'; readonly value: 'avgInputTokens' },
               { readonly name: 'avgOutputTokens'; readonly value: 'avgOutputTokens' },
@@ -997,6 +1841,17 @@ type ContractBase = Omit<
               { readonly name: 'unknown'; readonly value: 'unknown' },
             ];
           };
+          readonly Providers: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'openai'; readonly value: 'openai' },
+              { readonly name: 'anthropic'; readonly value: 'anthropic' },
+              { readonly name: 'google'; readonly value: 'google' },
+              { readonly name: 'deepseek'; readonly value: 'deepseek' },
+              { readonly name: 'llama_groq'; readonly value: 'llama_groq' },
+              { readonly name: 'unknown'; readonly value: 'unknown' },
+            ];
+          };
           readonly Quality: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1024,6 +1879,7 @@ type ContractBase = Omit<
         readonly enumMemberTypes?: {
           readonly Inferred: readonly [
             { readonly name: 'model'; readonly value: 'model' },
+            { readonly name: 'provider'; readonly value: 'provider' },
             { readonly name: 'requestsPerMonth'; readonly value: 'requestsPerMonth' },
             { readonly name: 'avgInputTokens'; readonly value: 'avgInputTokens' },
             { readonly name: 'avgOutputTokens'; readonly value: 'avgOutputTokens' },
@@ -1050,6 +1906,14 @@ type ContractBase = Omit<
             { readonly name: 'llama_groq_flagship'; readonly value: 'llama_groq_flagship' },
             { readonly name: 'llama_groq_mid'; readonly value: 'llama_groq_mid' },
             { readonly name: 'llama_groq_small'; readonly value: 'llama_groq_small' },
+            { readonly name: 'unknown'; readonly value: 'unknown' },
+          ];
+          readonly Providers: readonly [
+            { readonly name: 'openai'; readonly value: 'openai' },
+            { readonly name: 'anthropic'; readonly value: 'anthropic' },
+            { readonly name: 'google'; readonly value: 'google' },
+            { readonly name: 'deepseek'; readonly value: 'deepseek' },
+            { readonly name: 'llama_groq'; readonly value: 'llama_groq' },
             { readonly name: 'unknown'; readonly value: 'unknown' },
           ];
           readonly Quality: readonly [
@@ -1096,6 +1960,81 @@ type ContractBase = Omit<
     | 'db.scalarList'
   )[];
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'AuditRun';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'CostReport';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'IntakeLine';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'LineCostReport';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

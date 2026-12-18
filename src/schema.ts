@@ -20,8 +20,16 @@ export const SUPPORTED_MODELS = [
     "llama_groq_mid",
     "llama_groq_small",
     "unknown"
-] as const;
+]as const
 
+const PROVIDERS=[
+    "openai",
+    "anthropic",
+    "google",
+    "deepseek",
+    "llama_groq",
+    "unknown"
+] as const;
 export const TASKS = [
     "chat",
     "classification_extraction",
@@ -41,6 +49,7 @@ export const QUALITY = [
 const FIELDS = [
     "model",
     "requestsPerMonth",
+    "provider",
     "avgInputTokens",
     "avgOutputTokens",
     "task",
@@ -51,7 +60,7 @@ const FIELDS = [
 
 export const workloadLineSchema = z.object({
     label: z.string().max(80).describe("Short name, e.g. 'Support bot'"),
-    provider: z.string().max(20).describe("Name of provider, e.g. 'openai', 'google', 'anthropic'"),
+    provider: z.enum(PROVIDERS).describe("Name of provider, e.g. 'openai', 'google', 'anthropic'"),
     model: z
         .enum(SUPPORTED_MODELS)
         .describe("Closest supported model. Use 'unknown' if not stated or unclear."),

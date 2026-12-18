@@ -1,4 +1,7 @@
-type LineCostBreakdown = {
+import { getRatesFromCatalog, getTopModelOptions, ModelOption, pickDowngradeModelDynamic, pickRoutingSmallModelDynamic } from "@/lib/llm/model-catalog";
+
+
+export type LineCostBreakdown = {
   intakeLineId?: string;
   label: string;
   baselineCost: number | null;
@@ -7,6 +10,9 @@ type LineCostBreakdown = {
   deltaCaching: number;
   deltaBatch: number;
   deltaCommitted: number;
+  downgradeModel?: string;
+  smallRoutingModel?: string;
+  topOptions: ModelOption[];
   finalCost: number | null;
   totalSavings: number | null;
   assumptions: string[];
@@ -25,22 +31,7 @@ export function calculateLineCost(
     repeatedPrefixShare: number | null;
     batchableShare: number | null;
   },
-  ctx: {
-    getRates: (modelKey: string) => {
-      inputPerMTok: number;
-      outputPerMTok: number;
-      cachedInputPerMTok?: number | null;
-      batchDiscount?: number; // e.g. 0.5 for 50% off
-    } | null;
-    pickDowngradeModel: (line: {
-      model: string;
-      task: string | null;
-      quality: string | null;
-    }) => string | null;
-    pickRoutingSmallModel: (line: {
-      model: string;
-      task: string | null;
-    }) => { smallModel: string; easyShare: number } | null;
+  ctx?: {
     committedDiscountRate?: number; // default 0.20
   }
 ): LineCostBreakdown {
@@ -53,7 +44,7 @@ export function calculateLineCost(
     assumptions.push("Missing token or request count; defaulted null fields to 0.");
   }
 
-  const baseRates = ctx.getRates(line.model);
+  const baseRates = getRatesFromCatalog(line.model);
   if (!baseRates) {
     return {
       intakeLineId: line.id,
@@ -64,11 +55,13 @@ export function calculateLineCost(
       deltaCaching: 0,
       deltaBatch: 0,
       deltaCommitted: 0,
+      topOptions: [],
       finalCost: null,
       totalSavings: null,
       assumptions: ["Model pricing unavailable or unmapped ('unknown')."],
     };
   }
+
 
   const inputMTok = (reqs * inTok) / 1_000_000;
   const outputMTok = (reqs * outTok) / 1_000_000;
@@ -81,20 +74,35 @@ export function calculateLineCost(
 
   const baselineCost = calcCost(inputMTok, outputMTok, baseRates);
 
-  // 1. Downgrade
+  const topOptions = getTopModelOptions(
+    {
+      model: line.model,
+      quality: line.quality,
+      requestsPerMonth: reqs,
+      avgInputTokens: inTok,
+      avgOutputTokens: outTok,
+    },
+    baselineCost,
+    3,
+  );
+  //  Downgrade
   let activeModel = line.model;
   let activeRates = baseRates;
   let deltaDowngrade = 0;
+  let downgradeModel = '';
 
-  const downgradeTarget = ctx.pickDowngradeModel(line);
+
+  const downgradeTarget = pickDowngradeModelDynamic(line);
   if (downgradeTarget && downgradeTarget !== line.model) {
-    const downRates = ctx.getRates(downgradeTarget);
+    const downRates = getRatesFromCatalog(downgradeTarget);
     if (downRates) {
       const afterDown = calcCost(inputMTok, outputMTok, downRates);
       if (afterDown < baselineCost) {
         deltaDowngrade = baselineCost - afterDown;
         activeModel = downgradeTarget;
         activeRates = downRates;
+        assumptions.push(`Downgraded from ${line.model} to ${downgradeTarget}.`);
+        downgradeModel = downgradeTarget;
       }
     }
   }
@@ -103,11 +111,12 @@ export function calculateLineCost(
   let activeInputMTok = inputMTok;
   const activeOutputMTok = outputMTok;
 
-  // 2. Routing (share of requests shifted to small model)
+  // Routing 
   let deltaRouting = 0;
-  const routePlan = ctx.pickRoutingSmallModel({ ...line, model: activeModel });
+  let smallRoutingModel = '';
+  const routePlan = pickRoutingSmallModelDynamic({ ...line, model: activeModel });
   if (routePlan && routePlan.easyShare > 0) {
-    const smallRates = ctx.getRates(routePlan.smallModel);
+    const smallRates = getRatesFromCatalog(routePlan.smallModel);
     if (smallRates) {
       const share = Math.min(1, Math.max(0, routePlan.easyShare));
       const routedIn = activeInputMTok * share;
@@ -116,9 +125,9 @@ export function calculateLineCost(
       const afterRoutePart = calcCost(routedIn, routedOut, smallRates);
       deltaRouting = Math.max(0, beforeRoutePart - afterRoutePart);
       currentCost = Math.max(0, currentCost - deltaRouting);
-      // Keep remaining non-routed input tokens for caching calculation
       activeInputMTok = activeInputMTok * (1 - share);
       assumptions.push(`Routed ${(share * 100).toFixed(0)}% easy share to ${routePlan.smallModel}.`);
+      smallRoutingModel = routePlan.smallModel
     }
   }
 
@@ -141,8 +150,8 @@ export function calculateLineCost(
     currentCost = Math.max(0, currentCost - deltaBatch);
   }
 
-  // 5. Committed Capacity (flat 20% off remaining cost)
-  const commitRate = ctx.committedDiscountRate ?? 0.2;
+  // 5. Committed Capacity (flat 20% off remaining cost by default)
+  const commitRate = ctx?.committedDiscountRate ?? 0.2;
   const deltaCommitted = currentCost * commitRate;
   const finalCost = Math.max(0, currentCost - deltaCommitted);
 
@@ -155,6 +164,9 @@ export function calculateLineCost(
     deltaCaching,
     deltaBatch,
     deltaCommitted,
+    downgradeModel,
+    smallRoutingModel,
+    topOptions,
     finalCost,
     totalSavings: Math.max(0, baselineCost - finalCost),
     assumptions,
