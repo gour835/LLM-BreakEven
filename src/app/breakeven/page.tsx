@@ -1,7 +1,6 @@
 import Optimizer from "@/components/Optimizer";
-import { faqs, site } from "@/lib/site";
-import { BotX } from "lucide-react";
-import Link from "next/link";
+import { faqs } from "@/lib/site";
+
 
 
 

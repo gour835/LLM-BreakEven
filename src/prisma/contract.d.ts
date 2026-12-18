@@ -64,12 +64,12 @@ export type AggregateTypes = {
     };
   };
   readonly count: {
-    readonly byCodec: {};
+    readonly byCodec: object;
     readonly withoutInput: { readonly output: 'pg/int8number@1'; readonly nullable: false };
     readonly anyInput: { readonly output: 'pg/int8number@1'; readonly nullable: false };
   };
   readonly countBigInt: {
-    readonly byCodec: {};
+    readonly byCodec: object;
     readonly withoutInput: { readonly output: 'pg/int8@1'; readonly nullable: false };
     readonly anyInput: { readonly output: 'pg/int8@1'; readonly nullable: false };
   };
@@ -1959,7 +1959,7 @@ type ContractBase = Omit<
     | 'db.returning'
     | 'db.scalarList'
   )[];
-  readonly extensions: {};
+  readonly extensions: object;
   readonly execution: {
     readonly executionHash: ExecutionHash;
     readonly mutations: {
@@ -2035,7 +2035,7 @@ type ContractBase = Omit<
       ];
     };
   };
-  readonly meta: {};
+  readonly meta: object;
   readonly profileHash: ProfileHash;
 };
 
