@@ -27,16 +27,18 @@ prising_source and model_tier both generated from ai
 **Tomorrow:**  try to complete the recomendation part after calculating the cost or current setup and recomended setup, then saving the users information <br>
 
 ## Day 4 — 2026-12-18
-**Hours worked:**  <br>
-**Shipped today:** 
+**Hours worked:**4-5  <br>
+**Shipped today:** [working live url](https://llm-break-even.vercel.app/), 
+<br>
+supabase intigration for live project, working breakeven/{id}/reports page to show proper detailed reports
 
 <br>
-**Learned:**  <br>
-**Stuck on:** <br>
+**Learned:** math for cost calculation and recomendations  <br>
+**Stuck on:** math for cost calculation and recomendations <br>
 **Assumed:** 1.recomending small routing model has to be from the current provider 
 <br>
 2.if the current quality is "must_stay_frontier" it should not recomend small routing source and also should'nt downgrade the model 
 <br>
 3.in small routing models we are only considering the small models from every provider, and not the downgrade from the current model 
 
-**Tomorrow:**  <br>
+**Tomorrow:**Lead generation, UI updation, math checking, test cased, and try to add more markdown files  <br>
