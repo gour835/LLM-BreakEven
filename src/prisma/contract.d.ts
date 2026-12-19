@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'40b9e4a04f454d1b1a199f72e973565f9666b3022bd904e2154f942c893ada3e'>;
+  StorageHashBase<'faf0e638a05c9202b51848d07b2a5cb6933c294e3f1e6a034770d7c08e789d4a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bb4fb23dd7e8ed89f63e7aaf986d4eeea9f5c1e2cc6cd108405957c58eaad251'>;
+  ExecutionHashBase<'fd28e5d4168216831ef83f32f157a8d5e4730e83e6aa47afb9ca29af305f4f24'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -64,12 +64,12 @@ export type AggregateTypes = {
     };
   };
   readonly count: {
-    readonly byCodec: object;
+    readonly byCodec: {};
     readonly withoutInput: { readonly output: 'pg/int8number@1'; readonly nullable: false };
     readonly anyInput: { readonly output: 'pg/int8number@1'; readonly nullable: false };
   };
   readonly countBigInt: {
-    readonly byCodec: object;
+    readonly byCodec: {};
     readonly withoutInput: { readonly output: 'pg/int8@1'; readonly nullable: false };
     readonly anyInput: { readonly output: 'pg/int8@1'; readonly nullable: false };
   };
@@ -664,12 +664,14 @@ export namespace Models {
     email: FieldOutputTypes['public']['AuditRun']['email'];
     id: FieldOutputTypes['public']['AuditRun']['id'];
     isValidated: FieldOutputTypes['public']['AuditRun']['isValidated'];
+    leadId: FieldOutputTypes['public']['AuditRun']['leadId'];
     monthlyLLMSpend: FieldOutputTypes['public']['AuditRun']['monthlyLLMSpend'];
     prompt: FieldOutputTypes['public']['AuditRun']['prompt'];
     role: FieldOutputTypes['public']['AuditRun']['role'];
     updatedAt: FieldOutputTypes['public']['AuditRun']['updatedAt'];
+    lead: public_Lead | null;
     lines: public_IntakeLine[];
-    readonly [RelationKeys]?: 'lines';
+    readonly [RelationKeys]?: 'lead' | 'lines';
   };
   export type public_CostReport = {
     annualSavings: FieldOutputTypes['public']['CostReport']['annualSavings'];
@@ -709,6 +711,18 @@ export namespace Models {
     auditRun: public_AuditRun;
     readonly [RelationKeys]?: 'auditRun';
   };
+  export type public_Lead = {
+    companyName: FieldOutputTypes['public']['Lead']['companyName'];
+    companyURL: FieldOutputTypes['public']['Lead']['companyURL'];
+    createdAt: FieldOutputTypes['public']['Lead']['createdAt'];
+    email: FieldOutputTypes['public']['Lead']['email'];
+    id: FieldOutputTypes['public']['Lead']['id'];
+    monthlyLLMSpend: FieldOutputTypes['public']['Lead']['monthlyLLMSpend'];
+    role: FieldOutputTypes['public']['Lead']['role'];
+    updatedAt: FieldOutputTypes['public']['Lead']['updatedAt'];
+    auditRuns: public_AuditRun[];
+    readonly [RelationKeys]?: 'auditRuns';
+  };
   export type public_LineCostReport = {
     assumptions: FieldOutputTypes['public']['LineCostReport']['assumptions'];
     baselineCost: FieldOutputTypes['public']['LineCostReport']['baselineCost'];
@@ -738,6 +752,7 @@ export declare const models: {
     AuditRun: Models.public_AuditRun;
     CostReport: Models.public_CostReport;
     IntakeLine: Models.public_IntakeLine;
+    Lead: Models.public_Lead;
     LineCostReport: Models.public_LineCostReport;
   };
 };
@@ -808,6 +823,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly leadId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly monthlyLLMSpend: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -836,8 +857,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'AuditRun_leadId_idx_9113844c';
+                  readonly prefix: 'AuditRun_leadId_idx';
+                  readonly columns: readonly ['leadId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AuditRun';
+                    readonly columns: readonly ['leadId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Lead';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly CostReport: {
               columns: {
@@ -1106,6 +1147,69 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Lead: {
+              columns: {
+                readonly companyName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly companyURL: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+                readonly monthlyLLMSpend: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly LineCostReport: {
               columns: {
                 readonly assumptions: {
@@ -1365,6 +1469,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'IntakeLine';
     };
+    readonly Lead: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
     readonly LineCostReport: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LineCostReport';
@@ -1404,6 +1509,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly leadId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly monthlyLLMSpend: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1426,6 +1535,15 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly lead: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lead' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['leadId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly lines: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1448,6 +1566,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly isValidated: { readonly column: 'isValidated' };
+                readonly leadId: { readonly column: 'leadId' };
                 readonly monthlyLLMSpend: { readonly column: 'monthlyLLMSpend' };
                 readonly prompt: { readonly column: 'prompt' };
                 readonly role: { readonly column: 'role' };
@@ -1668,6 +1787,77 @@ type ContractBase = Omit<
                 readonly repeatedPrefixShare: { readonly column: 'repeatedPrefixShare' };
                 readonly requestsPerMonth: { readonly column: 'requestsPerMonth' };
                 readonly task: { readonly column: 'task' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly Lead: {
+            readonly fields: {
+              readonly companyName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly companyURL: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly monthlyLLMSpend: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly auditRuns: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AuditRun';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['leadId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Lead';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyName: { readonly column: 'companyName' };
+                readonly companyURL: { readonly column: 'companyURL' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly monthlyLLMSpend: { readonly column: 'monthlyLLMSpend' };
+                readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -1959,7 +2149,7 @@ type ContractBase = Omit<
     | 'db.returning'
     | 'db.scalarList'
   )[];
-  readonly extensions: object;
+  readonly extensions: {};
   readonly execution: {
     readonly executionHash: ExecutionHash;
     readonly mutations: {
@@ -2027,6 +2217,23 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'Lead';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'LineCostReport';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
@@ -2035,7 +2242,7 @@ type ContractBase = Omit<
       ];
     };
   };
-  readonly meta: object;
+  readonly meta: {};
   readonly profileHash: ProfileHash;
 };
 

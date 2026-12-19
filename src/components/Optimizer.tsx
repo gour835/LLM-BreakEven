@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { submitIntake } from "@/app/actions/intake";
 import { useRouter } from "next/navigation";
 
+type IsNotNever<T> = [T] extends [never] ? false : true;
+
 const examples = [
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.",
   "Our RAG assistant sends 8k tokens of context per question, around 100k questions a month on a large model.",
@@ -25,13 +27,14 @@ export default function Optimizer() {
     try {
       const res = await submitIntake(input);
       if (!res.success) throw new Error(res.reason ?? "Something went wrong.");
-      const data = res.data ?? [];
+      const lines = res.data?.lines ?? [];
       const id = res.id ?? '';
-      console.log(data)
+      console.log(res.data)
       console.log(id)
       // setLines(data.lines);
-
-      localStorage.setItem(`intakeLines-${id}`, JSON.stringify(data.lines));
+      if(lines.length > 0){
+        localStorage.setItem(`intakeLines-${id}`, JSON.stringify(lines));
+      }
       setStatus("done");
       router.push(`/breakeven/${id}`)
     } catch (e) {

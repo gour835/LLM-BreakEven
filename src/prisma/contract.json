@@ -16,6 +16,10 @@
       "model": "IntakeLine",
       "namespace": "public"
     },
+    "Lead": {
+      "model": "Lead",
+      "namespace": "public"
+    },
     "LineCostReport": {
       "model": "LineCostReport",
       "namespace": "public"
@@ -271,6 +275,13 @@
                   "kind": "scalar"
                 }
               },
+              "leadId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "monthlyLLMSpend": {
                 "nullable": true,
                 "type": {
@@ -304,6 +315,22 @@
               }
             },
             "relations": {
+              "lead": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "leadId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Lead",
+                  "namespace": "public"
+                }
+              },
               "lines": {
                 "cardinality": "1:N",
                 "on": {
@@ -339,6 +366,9 @@
                 },
                 "isValidated": {
                   "column": "isValidated"
+                },
+                "leadId": {
+                  "column": "leadId"
                 },
                 "monthlyLLMSpend": {
                   "column": "monthlyLLMSpend"
@@ -760,6 +790,119 @@
               "table": "IntakeLine"
             }
           },
+          "Lead": {
+            "fields": {
+              "companyName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyURL": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "monthlyLLMSpend": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "auditRuns": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "leadId"
+                  ]
+                },
+                "to": {
+                  "model": "AuditRun",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyName": {
+                  "column": "companyName"
+                },
+                "companyURL": {
+                  "column": "companyURL"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "monthlyLLMSpend": {
+                  "column": "monthlyLLMSpend"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Lead"
+            }
+          },
           "LineCostReport": {
             "fields": {
               "assumptions": {
@@ -1051,6 +1194,11 @@
                   },
                   "nullable": false
                 },
+                "leadId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "monthlyLLMSpend": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1075,8 +1223,37 @@
                   }
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AuditRun_leadId_idx_9113844c"
+                  },
+                  "source": {
+                    "columns": [
+                      "leadId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AuditRun"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Lead"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "leadId"
+                  ],
+                  "name": "AuditRun_leadId_idx_9113844c",
+                  "prefix": "AuditRun_leadId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1429,6 +1606,78 @@
               },
               "uniques": []
             },
+            "Lead": {
+              "columns": {
+                "companyName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "companyURL": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "monthlyLLMSpend": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ]
+                }
+              ]
+            },
             "LineCostReport": {
               "checks": [
                 {
@@ -1726,10 +1975,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "40b9e4a04f454d1b1a199f72e973565f9666b3022bd904e2154f942c893ada3e"
+    "storageHash": "faf0e638a05c9202b51848d07b2a5cb6933c294e3f1e6a034770d7c08e789d4a"
   },
   "execution": {
-    "executionHash": "bb4fb23dd7e8ed89f63e7aaf986d4eeea9f5c1e2cc6cd108405957c58eaad251",
+    "executionHash": "fd28e5d4168216831ef83f32f157a8d5e4730e83e6aa47afb9ca29af305f4f24",
     "mutations": {
       "defaults": [
         {
@@ -1791,6 +2040,27 @@
           },
           "ref": {
             "entry": "IntakeLine",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Lead",
             "field": "updatedAt",
             "namespace": "public"
           }

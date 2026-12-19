@@ -19,8 +19,8 @@ Rules:
 - Shares are fractions between 0 and 1, never percentages.`;
 
 export type IntakeResponse =
-  | { success: true; data: IntakeResult, id: string }
-  | { success: false; reason: "too_long" | "ai_failed" | "invalid_output" | "saving_failed" };
+  | { success: true; data?: IntakeResult, id: string }
+  | { success: false; reason: "too_long" | "ai_failed" | "ai_prompt_saving_failed" | "invalid_output" | "saving_failed" };
 
 export async function extractWorkload(raw: string): Promise<IntakeResponse> {
   const text = raw.trim();
@@ -30,7 +30,7 @@ export async function extractWorkload(raw: string): Promise<IntakeResponse> {
 
   try {
     const result = await generateText({
-      model: google(process.env.GEMINI_MODEL_ID!), 
+      model: google(process.env.GEMINI_MODEL_ID!),
       output: Output.object({ schema: intakeSchema }),
       system: SYSTEM,
       prompt: `<user_description>\n${text}\n</user_description>`,
@@ -42,8 +42,17 @@ export async function extractWorkload(raw: string): Promise<IntakeResponse> {
     // Second validation in your own code, so you can unit test bad data.
     return await validateIntake(result.output, text);
   } catch (err) {
-    console.error("intake failed", err instanceof Error ? err.message : "unknown");
-    return { success: false, reason: "ai_failed" };
+    console.error("ai intake processing failed", err instanceof Error ? err.message : "unknown");
+    // making the app work even if ai failed
+    try {
+      const auditRun = await db.orm.public.AuditRun.create({
+        prompt: text
+      })
+      return {success: true, id: auditRun.id};
+    } catch (err) {
+      console.error("ai prompt saving failed", err instanceof Error ? err.message : "unknown");
+      return { success: false, reason: "ai_prompt_saving_failed" };
+    }
   }
 }
 
@@ -70,10 +79,10 @@ export async function validateIntake(candidate: unknown, text: string): Promise<
             inferredFields: line.inferredFields ?? [],
           }))
         ),
-      });
-      return { success: true, data: parsed.data, id: auditRun.id };
+    });
+    return { success: true, data: parsed.data, id: auditRun.id };
   } catch (error) {
-    console.error("intake failed", error instanceof Error ? error.message : "unknown");
+    console.error("ai intake saving failed", error instanceof Error ? error.message : "unknown");
     return { success: false, reason: "saving_failed" }
   }
 

@@ -9,47 +9,47 @@ import { ModelOption, SupportedModel } from "@/lib/llm/model-catalog";
 
 export type IntakeLineInput = Parameters<typeof calculateLineCost>[0];
 export type ReportLineView = {
-  id: string;
-  intakeLineId: string;
-  label: string;
-  provider: string;
-  model: string;
-  task: string | null;
-  quality: string | null;
-  requestsPerMonth: number | null;
-  baselineCost: number | null;
-  finalCost: number | null;
-  totalSavings: number | null;
-  deltaDowngrade: number;
-  deltaRouting: number;
-  deltaCaching: number;
-  deltaBatch: number;
-  deltaCommitted: number;
-  downgradeModel: string | null;
-  smallRoutingModel: string | null;
-  topOptions: ModelOption[];
-  assumptions: string[];
+    id: string;
+    intakeLineId: string;
+    label: string;
+    provider: string;
+    model: string;
+    task: string | null;
+    quality: string | null;
+    requestsPerMonth: number | null;
+    baselineCost: number | null;
+    finalCost: number | null;
+    totalSavings: number | null;
+    deltaDowngrade: number;
+    deltaRouting: number;
+    deltaCaching: number;
+    deltaBatch: number;
+    deltaCommitted: number;
+    downgradeModel: string | null;
+    smallRoutingModel: string | null;
+    topOptions: ModelOption[];
+    assumptions: string[];
 };
 
 export type FullCostReportData = {
-  auditRunId: string;
-  companyName: string | null;
-  createdAt: Date;
-  headlines: {
-    currentMonthlySpend: number;
-    optimisedMonthlySpend: number;
-    monthlySavings: number;
-    annualSavings: number;
-  };
-  leverTotals: {
-    downgrade: number;
-    routing: number;
-    caching: number;
-    batch: number;
-    committed: number;
-  };
-  committedDiscountRate: number;
-  lines: ReportLineView[];
+    auditRunId: string;
+    companyName: string | null;
+    createdAt: Date;
+    headlines: {
+        currentMonthlySpend: number;
+        optimisedMonthlySpend: number;
+        monthlySavings: number;
+        annualSavings: number;
+    };
+    leverTotals: {
+        downgrade: number;
+        routing: number;
+        caching: number;
+        batch: number;
+        committed: number;
+    };
+    committedDiscountRate: number;
+    lines: ReportLineView[];
 };
 
 type ActionState = {
@@ -70,7 +70,7 @@ export async function getIntakeLines(id: string) {
 
         const rows = await db.orm.public.IntakeLine.where({ auditRunId: id }).all();
         const intakeLines = rows.map((line) => ({
-            id: line.id,
+            // id: line.id,
             label: line.label,
             provider: line.provider,
             model: line.model == null ? "unknown" : line.model,
@@ -85,7 +85,21 @@ export async function getIntakeLines(id: string) {
         }));
 
         if (!intakeLines.length) {
-            return { success: false, reason: 'not_found' }
+            const emptyLine : IntakeResult["lines"][number] = {
+                label: "",
+                provider: "unknown",
+                model: "unknown",
+                requestsPerMonth: 0,
+                avgInputTokens: 0,
+                avgOutputTokens: 0,
+                task: null,
+                quality: "cheapest_that_works",
+                repeatedPrefixShare: 0,
+                batchableShare: 0,
+                inferredFields: [],
+            };
+            return { success: true, intakeLines: [emptyLine] };
+            
         }
 
         return { success: true, intakeLines };
@@ -96,88 +110,88 @@ export async function getIntakeLines(id: string) {
 }
 
 
-export async function getReport(id: string): Promise<| { success: true; report: FullCostReportData }| { success: false; reason: "invalid_id" | "not_found" | "error" }
+export async function getReport(id: string): Promise<| { success: true; report: FullCostReportData } | { success: false; reason: "invalid_id" | "not_found" | "error" }
 > {
-  const parsedId = z.uuid().safeParse(id);
-  if (!parsedId.success) {
-    return { success: false, reason: "invalid_id" };
-  }
-
-  try {
-    const auditRun = await db.orm.public.AuditRun.first({ id: parsedId.data });
-    if (!auditRun) {
-      return { success: false, reason: "not_found" };
+    const parsedId = z.uuid().safeParse(id);
+    if (!parsedId.success) {
+        return { success: false, reason: "invalid_id" };
     }
 
-    const costReport = await db.orm.public.CostReport.first({
-      auditRunId: parsedId.data,
-    });
-    if (!costReport) {
-      return { success: false, reason: "not_found" };
+    try {
+        const auditRun = await db.orm.public.AuditRun.first({ id: parsedId.data });
+        if (!auditRun) {
+            return { success: false, reason: "not_found" };
+        }
+
+        const costReport = await db.orm.public.CostReport.first({
+            auditRunId: parsedId.data,
+        });
+        if (!costReport) {
+            return { success: false, reason: "not_found" };
+        }
+
+        const [intakeRows, lineReportRows] = await Promise.all([
+            db.orm.public.IntakeLine.where({ auditRunId: parsedId.data }).all(),
+            db.orm.public.LineCostReport.where({ costReportId: costReport.id }).all(),
+        ]);
+
+        const intakeById = new Map(intakeRows.map((row) => [row.id, row]));
+
+        const lines: ReportLineView[] = lineReportRows.map((lr) => {
+            const intake = intakeById.get(lr.intakeLineId);
+            return {
+                id: lr.id,
+                intakeLineId: lr.intakeLineId,
+                label: intake?.label ?? "Workload line",
+                provider: intake?.provider ?? "",
+                model: intake?.model ?? "unknown",
+                task: intake?.task ?? null,
+                quality: intake?.quality ?? null,
+                requestsPerMonth: intake?.requestsPerMonth ?? null,
+                baselineCost: lr.baselineCost,
+                finalCost: lr.finalCost,
+                totalSavings: lr.totalSavings,
+                deltaDowngrade: lr.deltaDowngrade,
+                deltaRouting: lr.deltaRouting,
+                deltaCaching: lr.deltaCaching,
+                deltaBatch: lr.deltaBatch,
+                deltaCommitted: lr.deltaCommitted,
+                downgradeModel: lr.downgradeModel,
+                smallRoutingModel: lr.smallRoutingModel,
+                topOptions: Array.isArray(lr.topOptions)
+                    ? (lr.topOptions as ModelOption[])
+                    : [],
+                assumptions: Array.isArray(lr.assumptions) ? lr.assumptions : [],
+            };
+        });
+
+        return {
+            success: true,
+            report: {
+                auditRunId: parsedId.data,
+                companyName: auditRun.companyName ?? null,
+                createdAt: costReport.createdAt,
+                headlines: {
+                    currentMonthlySpend: costReport.currentMonthlySpend ?? 0,
+                    optimisedMonthlySpend: costReport.optimisedMonthlySpend ?? 0,
+                    monthlySavings: costReport.monthlySavings ?? 0,
+                    annualSavings: costReport.annualSavings ?? 0,
+                },
+                leverTotals: {
+                    downgrade: costReport.deltaDowngrade,
+                    routing: costReport.deltaRouting,
+                    caching: costReport.deltaCaching,
+                    batch: costReport.deltaBatch,
+                    committed: costReport.deltaCommitted,
+                },
+                committedDiscountRate: costReport.committedDiscountRate,
+                lines,
+            },
+        };
+    } catch (error) {
+        console.error("Error in getReport:", error);
+        return { success: false, reason: "error" };
     }
-
-    const [intakeRows, lineReportRows] = await Promise.all([
-      db.orm.public.IntakeLine.where({ auditRunId: parsedId.data }).all(),
-      db.orm.public.LineCostReport.where({ costReportId: costReport.id }).all(),
-    ]);
-
-    const intakeById = new Map(intakeRows.map((row) => [row.id, row]));
-
-    const lines: ReportLineView[] = lineReportRows.map((lr) => {
-      const intake = intakeById.get(lr.intakeLineId);
-      return {
-        id: lr.id,
-        intakeLineId: lr.intakeLineId,
-        label: intake?.label ?? "Workload line",
-        provider: intake?.provider ?? "",
-        model: intake?.model ?? "unknown",
-        task: intake?.task ?? null,
-        quality: intake?.quality ?? null,
-        requestsPerMonth: intake?.requestsPerMonth ?? null,
-        baselineCost: lr.baselineCost,
-        finalCost: lr.finalCost,
-        totalSavings: lr.totalSavings,
-        deltaDowngrade: lr.deltaDowngrade,
-        deltaRouting: lr.deltaRouting,
-        deltaCaching: lr.deltaCaching,
-        deltaBatch: lr.deltaBatch,
-        deltaCommitted: lr.deltaCommitted,
-        downgradeModel: lr.downgradeModel,
-        smallRoutingModel: lr.smallRoutingModel,
-        topOptions: Array.isArray(lr.topOptions)
-          ? (lr.topOptions as ModelOption[])
-          : [],
-        assumptions: Array.isArray(lr.assumptions) ? lr.assumptions : [],
-      };
-    });
-
-    return {
-      success: true,
-      report: {
-        auditRunId: parsedId.data,
-        companyName: auditRun.companyName ?? null,
-        createdAt: costReport.createdAt,
-        headlines: {
-          currentMonthlySpend: costReport.currentMonthlySpend ?? 0,
-          optimisedMonthlySpend: costReport.optimisedMonthlySpend ?? 0,
-          monthlySavings: costReport.monthlySavings ?? 0,
-          annualSavings: costReport.annualSavings ?? 0,
-        },
-        leverTotals: {
-          downgrade: costReport.deltaDowngrade,
-          routing: costReport.deltaRouting,
-          caching: costReport.deltaCaching,
-          batch: costReport.deltaBatch,
-          committed: costReport.deltaCommitted,
-        },
-        committedDiscountRate: costReport.committedDiscountRate,
-        lines,
-      },
-    };
-  } catch (error) {
-    console.error("Error in getReport:", error);
-    return { success: false, reason: "error" };
-  }
 }
 
 export async function submitIntake(_prevState: ActionState,

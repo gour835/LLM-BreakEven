@@ -28,7 +28,7 @@ const QUALITIES = [
     "cheapest_that_works",
 ] as const;
 
-const PROVIDERS=[
+const PROVIDERS = [
     "openai",
     "anthropic",
     "google",
@@ -77,6 +77,28 @@ export default function IntakeForm({
             return prev;
         });
     };
+
+    const addLine = () => {
+        const emptyLine: LineItem = {
+            label: "",
+            provider: "unknown",
+            model: "unknown",
+            requestsPerMonth: 0,
+            avgInputTokens: 0,
+            avgOutputTokens: 0,
+            task: null,
+            quality: "cheapest_that_works",
+            repeatedPrefixShare: 0,
+            batchableShare: 0,
+            inferredFields: [],
+        };
+        setLines((prev) => {
+            const next = [...prev, emptyLine];
+            setExpandedIdx(next.length - 1);
+            return next;
+        });
+    };
+
 
     return (
         <form action={formAction} className="space-y-6">
@@ -162,8 +184,23 @@ export default function IntakeForm({
                                 </div>
 
                                 <div className="flex shrink-0 items-center gap-2">
-                                    {/* Remove button */}
-                                    {lines.length > 1 && (
+
+
+                                    {lines.length && idx < 3 &&
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                addLine();
+                                            }}
+                                            aria-label={`Remove line ${idx + 1}`}
+                                            className="rounded-lg px-2 py-1 text-xs font-medium text-neutral-500 transition-colors hover:bg-blue-500/15 hover:text-blue-400"
+                                        >
+                                            Add
+                                        </button>
+                                    }
+
+                                    {lines.length > 0 && idx != 0 && (
                                         <button
                                             type="button"
                                             onClick={(e) => {
@@ -243,7 +280,7 @@ export default function IntakeForm({
                                             <label htmlFor={`provider-${idx}`} className={labelClass}>
                                                 Provider
                                             </label>
-                                           
+
                                             <select
                                                 id={`model-${idx}`}
                                                 value={line.provider ?? ""}

@@ -1,10 +1,6 @@
 import Optimizer from "@/components/Optimizer";
 import { faqs } from "@/lib/site";
 
-
-
-
-
 const steps = [
   { t: "Describe your setup", d: "One or two sentences: models, volume, prompt size, batch jobs." },
   { t: "See the breakdown", d: "Thrift separates your spend by workload so the expensive part is obvious." },

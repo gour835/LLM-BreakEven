@@ -2,6 +2,8 @@
 
 import type { FullCostReportData } from "@/app/actions/action";
 import { useEffect, useState } from "react";
+import { LeadModal } from "./LeadModal";
+import { hasLeadSession } from "@/app/actions/lead";
 
 const usd = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -19,6 +21,8 @@ const TIER_BADGE: Record<string, string> = {
     mid: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     small: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
 };
+
+
 
 function getRecommendationSentence(line: FullCostReportData["lines"][number]): string {
     const changes: string[] = [];
@@ -51,6 +55,10 @@ export function CostReportView({
     report: FullCostReportData;
 }) {
     const [copied, setCopied] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [priceDropTitle, setPriceDropTitle] = useState(()=>{
+        return localStorage.getItem('priceDropTitle')?? 'Tell me when prices drop for my stack'
+    });
 
     useEffect(() => {
         localStorage.removeItem(`intakeLines-${id}`);
@@ -82,9 +90,27 @@ export function CostReportView({
 
     async function handleCopyShareLink() {
         try {
-            await navigator.clipboard.writeText(window.location.href);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1800);
+            const session = await hasLeadSession();
+            if(session){
+                await navigator.clipboard.writeText(window.location.href);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+            }else{
+                setShowModal(true);
+            }
+        } catch {
+            setCopied(false);
+        }
+    }
+    async function handlePriceDropButton() {
+        try {
+            const session = await hasLeadSession();
+            if(session){
+                localStorage.setItem('priceDropTitle', 'true');
+                setPriceDropTitle('Price drop allert added ✅');
+            }else{
+                setShowModal(true);
+            }
         } catch {
             setCopied(false);
         }
@@ -113,6 +139,13 @@ export function CostReportView({
                 >
                     {copied ? "Link copied" : "Copy shareable link"}
                 </button>
+
+                <LeadModal
+                    isOpen={showModal}
+                    onClose={() => setShowModal(false)}
+                    auditRunId={id}
+                    giveShareURL={true}
+                />
             </div>
 
             {/* Headline Cards */}
@@ -189,10 +222,10 @@ export function CostReportView({
                         </div>
                         <button
                             type="button"
-                            onClick={handleCopyShareLink}
+                            onClick={handlePriceDropButton}
                             className="shrink-0 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2.5 text-sm font-medium text-sky-200 transition hover:bg-sky-500/25"
                         >
-                            Tell me when prices drop for my stack
+                            {priceDropTitle}
                         </button>
                     </div>
                 </section>
@@ -204,8 +237,7 @@ export function CostReportView({
                     <div>
                         <h2 className="text-lg font-medium text-white">Savings by Lever</h2>
                         <p className="mt-1 text-xs text-zinc-400">
-                            Applied sequentially (Downgrade → Routing → Caching → Batch → Committed)
-                            to prevent double-counting.
+                            Applied sequentially (Downgrade → Routing → Caching → Batch → Committed).
                         </p>
                     </div>
                     <p className="text-xs tabular-nums text-zinc-400">
@@ -406,10 +438,9 @@ export function CostReportView({
                                                     </td>
                                                     <td className="py-2.5 pr-4">
                                                         <span
-                                                            className={`inline-flex rounded-full border px-2 py-0.5 text-xs capitalize ${
-                                                                TIER_BADGE[opt.tier] ??
+                                                            className={`inline-flex rounded-full border px-2 py-0.5 text-xs capitalize ${TIER_BADGE[opt.tier] ??
                                                                 "border-zinc-700 text-zinc-300"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {opt.tier}
                                                         </span>
@@ -419,11 +450,10 @@ export function CostReportView({
                                                             {formatMoney(opt.estimatedCost)}
                                                         </div>
                                                         <div
-                                                            className={`text-xs ${
-                                                                opt.savingsVsBaseline > 0
+                                                            className={`text-xs ${opt.savingsVsBaseline > 0
                                                                     ? "text-emerald-400"
                                                                     : "text-zinc-400"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {opt.savingsVsBaseline > 0
                                                                 ? `-${formatMoney(opt.savingsVsBaseline)}`
