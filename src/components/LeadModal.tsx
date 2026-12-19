@@ -1,7 +1,7 @@
 'use client'
 
 import { saveLeads } from '@/app/actions/lead'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 // import { saveLeadAction } from '@/app/actions/lead'
 
 interface LeadModalProps {
@@ -30,35 +30,42 @@ export function LeadModal({
     const [error, setError] = useState<string | null>(null)
     const [submitted, setSubmitted] = useState(false)
     const [copied, setCopied] = useState(false)
-    const shareURL = window.location.href;
+    const [shareURL, setShareURL] = useState('');
+
+    useEffect(() => {
+        async function set_share_url() {
+            setShareURL(window.location.href);
+        }
+        set_share_url();
+    }, []);
     if (!isOpen) return null
 
-      const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setError(null)
         setIsSubmitting(true)
 
         try {
-          const result = await saveLeads({
-            auditRunId,
-            email: email.trim().toLowerCase(),
-            companyName: companyName.trim() || undefined,
-            role: role.trim() || undefined,
-            monthlyLLMSpend: monthlyLLMSpend ? Number(monthlyLLMSpend) : undefined,
-            companyURL: companyURL.trim() || undefined,
-          })
+            const result = await saveLeads({
+                auditRunId,
+                email: email.trim().toLowerCase(),
+                companyName: companyName.trim() || undefined,
+                role: role.trim() || undefined,
+                monthlyLLMSpend: monthlyLLMSpend ? Number(monthlyLLMSpend) : undefined,
+                companyURL: companyURL.trim() || undefined,
+            })
 
-          if (!result.success) {
-            setError(result.reason ?? 'Something went wrong. Please try again.')
-            return
-          }
-          setSubmitted(true)
+            if (!result.success) {
+                setError(result.reason ?? 'Something went wrong. Please try again.')
+                return
+            }
+            setSubmitted(true)
         } catch {
-          setError('Failed to save details. Please try again.')
+            setError('Failed to save details. Please try again.')
         } finally {
-          setIsSubmitting(false)
+            setIsSubmitting(false)
         }
-      }
+    }
 
     async function handleCopy() {
 
@@ -104,9 +111,12 @@ export function LeadModal({
                         <p className="mt-1 text-sm text-gray-500">
                             Please enter your details to link this report to your email.
                         </p>
+                        <small>
+                            Just enter your email if you have already entered your details before.
+                        </small>
 
                         <form
-                            onSubmit={handleSubmit} 
+                            onSubmit={handleSubmit}
                             className="mt-5 space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-200">

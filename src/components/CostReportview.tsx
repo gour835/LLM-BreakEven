@@ -56,13 +56,23 @@ export function CostReportView({
 }) {
     const [copied, setCopied] = useState(false);
     const [showModal, setShowModal] = useState(false);
-    const [priceDropTitle, setPriceDropTitle] = useState(()=>{
-        return localStorage.getItem('priceDropTitle')?? 'Tell me when prices drop for my stack'
-    });
+    const [priceDropTitle, setPriceDropTitle] = useState( 'Tell me when prices drop for my stack');
 
     useEffect(() => {
         localStorage.removeItem(`intakeLines-${id}`);
     }, [id]);
+
+    useEffect(() => {
+        async function set_Price_Drop_Title(){
+
+            const savedTitle = localStorage.getItem('priceDropTitle');
+        
+            if (savedTitle !== null) {
+                setPriceDropTitle(savedTitle && 'Price drop alert added ✅');
+            }
+        }
+        set_Price_Drop_Title()
+}, []);
 
     const { headlines, leverTotals, lines, committedDiscountRate } = report;
 
