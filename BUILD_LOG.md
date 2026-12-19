@@ -44,9 +44,9 @@ supabase intigration for live project, working breakeven/{id}/reports page to sh
 **Tomorrow:**Lead generation, UI updation, math checking, test cased, and try to add more markdown files  <br>
 
 ## Day 5 — 2026-12-19
-**Hours worked:**  <br>
-**Shipped today:**
+**Hours worked:** 2  <br>
+**Shipped today:** lead saving
 <br>
 **Learned:**  <br>
 **Stuck on:**  <br>
-**Tomorrow:** <br>
+**Tomorrow:** finalise the project UI and Sharable UI and remaining markdown files <br>
