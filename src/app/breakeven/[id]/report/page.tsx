@@ -24,11 +24,11 @@ async function ReportContent({
     await connection();
 
     const { id } = await params;
-    const result = await getReport(id);
+    const result = await getReport(id, 'reports');
 
     if (!result.success) {
         notFound();
     }
 
-    return <CostReportView id={id} report={result.report} />;
+    return <CostReportView id={id} report={result.report} showShareButton={result.showShareButton} />;
 }

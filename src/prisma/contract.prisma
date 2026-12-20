@@ -69,6 +69,12 @@ model Lead {
   updatedAt       temporal.UpdatedAt
 }
 
+model ShareUrl {
+  id     Uuid  @id(map: "shareUrl_pkey") @default(sql`gen_random_uuid()`)
+  auditRunId Uuid?
+  auditRun   AuditRun? @relation(fields: [auditRunId], references: [id])
+}
+
 model AuditRun {
   id              Uuid               @id @default(sql`gen_random_uuid()`)
   leadId          Uuid?

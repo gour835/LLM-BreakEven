@@ -110,7 +110,7 @@ export async function getIntakeLines(id: string) {
 }
 
 
-export async function getReport(id: string): Promise<| { success: true; report: FullCostReportData } | { success: false; reason: "invalid_id" | "not_found" | "error" }
+export async function getReport(id: string, page: 'reports' | 'share'): Promise<| { success: true; showShareButton: boolean; report: FullCostReportData } | { success: false; reason: "invalid_id" | "not_found" |"not_found_audit" | "not_found_costReport" | "error" }
 > {
     const parsedId = z.uuid().safeParse(id);
     if (!parsedId.success) {
@@ -118,17 +118,24 @@ export async function getReport(id: string): Promise<| { success: true; report: 
     }
 
     try {
-        const auditRun = await db.orm.public.AuditRun.first({ id: parsedId.data });
+        const auditRun = await db.orm.public.AuditRun.where({ id: parsedId.data }).first();
         if (!auditRun) {
-            return { success: false, reason: "not_found" };
+            console.log("Searching AuditRun:", parsedId.data);
+            return { success: false, reason: "not_found_audit" };
         }
 
         const costReport = await db.orm.public.CostReport.first({
             auditRunId: parsedId.data,
         });
         if (!costReport) {
+            return { success: false, reason: "not_found_costReport" };
+        }
+
+        if  (Date.now() - costReport.createdAt.getTime() > 10 * 60 * 1000 && page === 'reports' ) {
             return { success: false, reason: "not_found" };
         }
+
+        
 
         const [intakeRows, lineReportRows] = await Promise.all([
             db.orm.public.IntakeLine.where({ auditRunId: parsedId.data }).all(),
@@ -167,6 +174,7 @@ export async function getReport(id: string): Promise<| { success: true; report: 
 
         return {
             success: true,
+            showShareButton: auditRun.leadId !== null  ,
             report: {
                 auditRunId: parsedId.data,
                 companyName: auditRun.companyName ?? null,

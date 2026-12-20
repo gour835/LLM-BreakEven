@@ -23,6 +23,10 @@
     "LineCostReport": {
       "model": "LineCostReport",
       "namespace": "public"
+    },
+    "ShareUrl": {
+      "model": "ShareUrl",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -1137,6 +1141,54 @@
               "namespaceId": "public",
               "table": "LineCostReport"
             }
+          },
+          "ShareUrl": {
+            "fields": {
+              "auditRunId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "auditRun": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "auditRunId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AuditRun",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "auditRunId": {
+                  "column": "auditRunId"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ShareUrl"
+            }
           }
         }
       }
@@ -1898,6 +1950,62 @@
                   ]
                 }
               ]
+            },
+            "ShareUrl": {
+              "columns": {
+                "auditRunId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ShareUrl_auditRunId_idx_e3a8e732"
+                  },
+                  "source": {
+                    "columns": [
+                      "auditRunId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ShareUrl"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AuditRun"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "auditRunId"
+                  ],
+                  "name": "ShareUrl_auditRunId_idx_e3a8e732",
+                  "prefix": "ShareUrl_auditRunId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "shareUrl_pkey"
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -1975,7 +2083,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "faf0e638a05c9202b51848d07b2a5cb6933c294e3f1e6a034770d7c08e789d4a"
+    "storageHash": "71cc441515e018c67a4faa48a9639a2007f336b47b005627833b2d1b354e7dc8"
   },
   "execution": {
     "executionHash": "fd28e5d4168216831ef83f32f157a8d5e4730e83e6aa47afb9ca29af305f4f24",

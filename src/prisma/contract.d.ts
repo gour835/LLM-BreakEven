@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'faf0e638a05c9202b51848d07b2a5cb6933c294e3f1e6a034770d7c08e789d4a'>;
+  StorageHashBase<'71cc441515e018c67a4faa48a9639a2007f336b47b005627833b2d1b354e7dc8'>;
 export type ExecutionHash =
   ExecutionHashBase<'fd28e5d4168216831ef83f32f157a8d5e4730e83e6aa47afb9ca29af305f4f24'>;
 export type ProfileHash =
@@ -745,6 +745,12 @@ export namespace Models {
     intakeLine: public_IntakeLine;
     readonly [RelationKeys]?: 'costReport' | 'intakeLine';
   };
+  export type public_ShareUrl = {
+    auditRunId: FieldOutputTypes['public']['ShareUrl']['auditRunId'];
+    id: FieldOutputTypes['public']['ShareUrl']['id'];
+    auditRun: public_AuditRun | null;
+    readonly [RelationKeys]?: 'auditRun';
+  };
 }
 
 export declare const models: {
@@ -754,6 +760,7 @@ export declare const models: {
     IntakeLine: Models.public_IntakeLine;
     Lead: Models.public_Lead;
     LineCostReport: Models.public_LineCostReport;
+    ShareUrl: Models.public_ShareUrl;
   };
 };
 
@@ -1379,6 +1386,50 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ShareUrl: {
+              columns: {
+                readonly auditRunId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'shareUrl_pkey' };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ShareUrl_auditRunId_idx_e3a8e732';
+                  readonly prefix: 'ShareUrl_auditRunId_idx';
+                  readonly columns: readonly ['auditRunId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ShareUrl';
+                    readonly columns: readonly ['auditRunId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AuditRun';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly Inferred: {
@@ -1474,6 +1525,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LineCostReport';
     };
+    readonly ShareUrl: { readonly namespace: 'public' & NamespaceId; readonly model: 'ShareUrl' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1989,6 +2041,40 @@ type ContractBase = Omit<
                 readonly topOptions: { readonly column: 'topOptions' };
                 readonly totalSavings: { readonly column: 'totalSavings' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ShareUrl: {
+            readonly fields: {
+              readonly auditRunId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly auditRun: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AuditRun';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['auditRunId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ShareUrl';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly auditRunId: { readonly column: 'auditRunId' };
+                readonly id: { readonly column: 'id' };
               };
             };
           };

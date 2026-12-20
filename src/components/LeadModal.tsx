@@ -9,7 +9,7 @@ interface LeadModalProps {
     onClose: () => void
     auditRunId: string
     giveShareURL?: boolean
-    shareURL?: string
+    shareURL: string
     onSuccess?: (leadId: string) => void
 }
 
@@ -18,6 +18,7 @@ export function LeadModal({
     onClose,
     auditRunId,
     giveShareURL = false,
+    shareURL
 
 }: LeadModalProps) {
     const [email, setEmail] = useState('')
@@ -30,14 +31,8 @@ export function LeadModal({
     const [error, setError] = useState<string | null>(null)
     const [submitted, setSubmitted] = useState(false)
     const [copied, setCopied] = useState(false)
-    const [shareURL, setShareURL] = useState('');
 
-    useEffect(() => {
-        async function set_share_url() {
-            setShareURL(window.location.href);
-        }
-        set_share_url();
-    }, []);
+    
     if (!isOpen) return null
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -59,6 +54,7 @@ export function LeadModal({
                 setError(result.reason ?? 'Something went wrong. Please try again.')
                 return
             }
+            
             setSubmitted(true)
         } catch {
             setError('Failed to save details. Please try again.')

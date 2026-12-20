@@ -3,7 +3,7 @@
 import type { FullCostReportData } from "@/app/actions/action";
 import { useEffect, useState } from "react";
 import { LeadModal } from "./LeadModal";
-import { hasLeadSession } from "@/app/actions/lead";
+import { getShareUrl, hasLeadSession } from "@/app/actions/lead";
 
 const usd = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -50,29 +50,32 @@ function getRecommendationSentence(line: FullCostReportData["lines"][number]): s
 export function CostReportView({
     id,
     report,
+    showShareButton
 }: {
     id: string;
     report: FullCostReportData;
+    showShareButton: boolean
 }) {
     const [copied, setCopied] = useState(false);
     const [showModal, setShowModal] = useState(false);
-    const [priceDropTitle, setPriceDropTitle] = useState( 'Tell me when prices drop for my stack');
+    const [priceDropTitle, setPriceDropTitle] = useState('Tell me when prices drop for my stack');
+    const [shareURL, setShareURL] = useState('');
 
     useEffect(() => {
         localStorage.removeItem(`intakeLines-${id}`);
     }, [id]);
 
     useEffect(() => {
-        async function set_Price_Drop_Title(){
+        async function set_Price_Drop_Title() {
 
             const savedTitle = localStorage.getItem('priceDropTitle');
-        
+
             if (savedTitle !== null) {
                 setPriceDropTitle(savedTitle && 'Price drop alert added ✅');
             }
         }
         set_Price_Drop_Title()
-}, []);
+    }, []);
 
     const { headlines, leverTotals, lines, committedDiscountRate } = report;
 
@@ -100,12 +103,20 @@ export function CostReportView({
 
     async function handleCopyShareLink() {
         try {
+            const show_url_response = await getShareUrl(id);
+            if(!show_url_response.success){
+               alert('something went wrong please try again')
+               return console.error(show_url_response.reason);
+            }
+            const app_url = process.env.APP_URL 
+            setShareURL( app_url ?`${app_url +'/share/'+ show_url_response?.shareUrl}`: `http://localhost:3000/share/${show_url_response?.shareUrl}`);
             const session = await hasLeadSession();
-            if(session){
-                await navigator.clipboard.writeText(window.location.href);
+            if (session) {
+                await navigator.clipboard.writeText(shareURL);
+                console.log(shareURL);
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1800);
-            }else{
+            } else {
                 setShowModal(true);
             }
         } catch {
@@ -115,10 +126,10 @@ export function CostReportView({
     async function handlePriceDropButton() {
         try {
             const session = await hasLeadSession();
-            if(session){
+            if (session) {
                 localStorage.setItem('priceDropTitle', 'true');
                 setPriceDropTitle('Price drop allert added ✅');
-            }else{
+            } else {
                 setShowModal(true);
             }
         } catch {
@@ -142,19 +153,30 @@ export function CostReportView({
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={handleCopyShareLink}
-                    className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/10"
-                >
-                    {copied ? "Link copied" : "Copy shareable link"}
-                </button>
+                {!showShareButton &&
+
+                    <div>
+                        <strong>
+                            this url will be only awailable for 10 minutes
+                        </strong>
+                        <button
+                            type="button"
+                            onClick={handleCopyShareLink}
+                            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/10"
+                        >
+                            {copied ? "Link copied" : "Copy shareable link"}
+                        </button>
+
+
+                    </div>
+                }
 
                 <LeadModal
                     isOpen={showModal}
                     onClose={() => setShowModal(false)}
                     auditRunId={id}
                     giveShareURL={true}
+                    shareURL={shareURL}
                 />
             </div>
 
@@ -230,13 +252,17 @@ export function CostReportView({
                                 mix are already reasonably tuned.
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={handlePriceDropButton}
-                            className="shrink-0 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2.5 text-sm font-medium text-sky-200 transition hover:bg-sky-500/25"
-                        >
-                            {priceDropTitle}
-                        </button>
+
+                        {!showShareButton &&
+
+                            <button
+                                type="button"
+                                onClick={handlePriceDropButton}
+                                className="shrink-0 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2.5 text-sm font-medium text-sky-200 transition hover:bg-sky-500/25"
+                            >
+                                {priceDropTitle}
+                            </button>
+                        }
                     </div>
                 </section>
             )}
@@ -461,8 +487,8 @@ export function CostReportView({
                                                         </div>
                                                         <div
                                                             className={`text-xs ${opt.savingsVsBaseline > 0
-                                                                    ? "text-emerald-400"
-                                                                    : "text-zinc-400"
+                                                                ? "text-emerald-400"
+                                                                : "text-zinc-400"
                                                                 }`}
                                                         >
                                                             {opt.savingsVsBaseline > 0

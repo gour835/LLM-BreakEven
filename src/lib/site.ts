@@ -3,7 +3,7 @@ export const site = {
   title: "LLM-BreakEven : LLM cost optimiser for Applied AI apps",
   description:
     "Describe your LLM setup in a sentence. LLM-BreakEven  breaks down where the money goes and suggests the changes that cut your bill: caching, model routing, batching and prompt trimming.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.APP_URL ?? "http://localhost:3000",
   keywords: [
     "LLM cost optimization", "reduce OpenAI costs", "GPT-4 cost calculator", "prompt caching",
     "LLM model routing", "batch API savings", "AI cost breakdown", "token cost reduction",
