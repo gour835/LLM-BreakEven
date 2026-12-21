@@ -100,7 +100,7 @@ export const MODEL_METADATA = {
 export const MODEL_RATES: Record<SupportedModel, ModelRates | null> = {
     openai_flagship: { inputPerMTok: 8.0, outputPerMTok: 40.0, cachedInputPerMTok: 0.4, batchDiscount: 0.5 },
     openai_mid: { inputPerMTok: 2.0, outputPerMTok: 10.0, cachedInputPerMTok: 0.1, batchDiscount: 0.5 },
-    openai_small: { inputPerMTok: 0.1, outputPerMTok: 0.5, cachedInputPerMTok: 0.1, batchDiscount: 0.5 },
+    openai_small: { inputPerMTok: 0.1, outputPerMTok: 0.5, cachedInputPerMTok: 0.01, batchDiscount: 0.5 },
     anthropic_flagship: { inputPerMTok: 4.0, outputPerMTok: 20.0, cachedInputPerMTok: 0.2, batchDiscount: 0.5 },
     anthropic_mid: { inputPerMTok: 2.0, outputPerMTok: 10.0, cachedInputPerMTok: 0.1, batchDiscount: 0.5 },
     anthropic_small: { inputPerMTok: 0.1, outputPerMTok: 0.5, cachedInputPerMTok: 0.01, batchDiscount: 0.5 },

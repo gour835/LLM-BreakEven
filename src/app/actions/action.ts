@@ -131,7 +131,7 @@ export async function getReport(id: string, page: 'reports' | 'share'): Promise<
             return { success: false, reason: "not_found_costReport" };
         }
 
-        if  (Date.now() - costReport.createdAt.getTime() > 10 * 60 * 1000 && page === 'reports' ) {
+        if  (Date.now() - costReport.createdAt.getTime() > 30 * 60 * 1000 && page === 'reports' ) {
             return { success: false, reason: "not_found" };
         }
 

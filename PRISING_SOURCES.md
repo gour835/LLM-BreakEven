@@ -1,9 +1,16 @@
 # AI Model Pricing Sources
 
-> **Last checked:** 2026-12-17  
+> **Last checked:** 2026-12-21  
 > **Currency:** USD  
 > **Unit:** USD per 1 million tokens (MTok), unless stated otherwise.  
 > **Purpose:** Authoritative reference pricing for `SUPPORTED_MODELS`, covering base input/output, **prompt caching**, **batch pricing**, and **committed capacity** assumptions used by the Meterline optimization engine.
+
+---
+
+## Changelog (2026-12-21 Check)
+
+- **Updated:** OpenAI `gpt-6-luna` cache read (hit) price is now listed at **$0.01 / MTok** (previously marked as not separately published).
+- **Verified unchanged:** OpenAI `gpt-6.3-astra` ($8.00 / $40.00, 272K long-context threshold), `gpt-6.2-sol` ($2.00 / $10.00), Anthropic Claude 5.5 series (`opus`, `sonnet`, `haiku`), and DeepSeek V4/V4.1 peak/off-peak schedules.
 
 ---
 
@@ -21,7 +28,7 @@
 
 | Application key | Provider model | Provider model ID | Input / MTok | Output / MTok | Notes |
 |---|---|---|---:|---:|---|
-| `openai_flagship` | GPT-6.3 Astra | `gpt-6.3-astra` | $8.00 | $40.00 | Standard, short-context rate. Long-context rates differ. |
+| `openai_flagship` | GPT-6.3 Astra | `gpt-6.3-astra` | $8.00 | $40.00 | Standard, short-context rate (≤272K input). Above 272K: $16.00 / $60.00. |
 | `openai_mid` | GPT-6.2 Sol | `gpt-6.2-sol` | $2.00 | $10.00 | Standard, short-context rate. |
 | `openai_small` | GPT-6 Luna | `gpt-6-luna` | $0.10 | $0.50 | Standard rate. |
 | `anthropic_flagship` | Claude Opus 5.5 | `claude-opus-5-5` | $4.00 | $20.00 | Global standard API list price. |
@@ -48,9 +55,9 @@ Only input tokens belonging to the repeated prefix qualify for cache pricing. Ou
 
 | Provider / Model ID | Cache Read (Hit) / MTok | Cache Write / MTok | Notes |
 |---|---:|---:|---|
-| OpenAI `gpt-6.3-astra` | $0.40 | $10.00 (30m) / $20.00 (12h) | 95% discount vs. $8.00 base input on cache hits. |
+| OpenAI `gpt-6.3-astra` | $0.40 | $10.00 (30m) / $20.00 (12h) | 95% discount vs. $8.00 base input on cache hits (≤272K). |
 | OpenAI `gpt-6.2-sol` | $0.10 | Standard rate / TTL-based | 95% discount vs. $2.00 base input on cache hits. |
-| OpenAI `gpt-6-luna` | Not separately published | — | Use base input rate ($0.10) conservatively until verified. |
+| OpenAI `gpt-6-luna` | $0.01 | Standard rate / TTL-based | 90% discount vs. $0.10 base input on cache hits (updated 2026-12-21). |
 | Anthropic `claude-opus-5-5` | $0.20 | 1.25× (5m) / 2× (1h) | Global standard cache hit rate (5% of base input). |
 | Anthropic `claude-sonnet-5-5` | $0.10 | 1.25× (5m) / 2× (1h) | Global standard cache hit rate (5% of base input). |
 | Anthropic `claude-haiku-5-5` (≤100K) | $0.01 | $0.125 (5m) / $0.20 (1h) | 90% discount vs. $0.10 base input on cache hits. |

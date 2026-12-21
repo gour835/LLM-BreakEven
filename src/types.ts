@@ -24,3 +24,9 @@ export const MODEL_METADATA = {
   tier: "flagship" | "mid" | "small" | "unknown";
   modelId: string | null;
 }>;
+
+export interface MailProps {
+    rec: string,
+    subject: string,
+    message: string
+}

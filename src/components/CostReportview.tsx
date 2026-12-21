@@ -157,7 +157,7 @@ export function CostReportView({
 
                     <div>
                         <strong>
-                            this url will be only awailable for 10 minutes
+                            this url will be only awailable for 30 minutes
                         </strong>
                         <button
                             type="button"

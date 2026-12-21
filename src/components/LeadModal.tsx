@@ -48,6 +48,7 @@ export function LeadModal({
                 role: role.trim() || undefined,
                 monthlyLLMSpend: monthlyLLMSpend ? Number(monthlyLLMSpend) : undefined,
                 companyURL: companyURL.trim() || undefined,
+                shareURL
             })
 
             if (!result.success) {
