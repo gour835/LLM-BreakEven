@@ -53,6 +53,10 @@ Open `http://localhost:3000` (and `/breakeven` for the calculator entry flow).
 
 
 https://github.com/user-attachments/assets/36b13d94-9cdb-4cd3-8913-b7bedc991d14
+
+
+
+
 <img width="1918" height="966" alt="Screenshot 2026-12-21 143115" src="https://github.com/user-attachments/assets/7d1cf7a6-9d9e-403c-bf2d-32af82d8c8af" />
 
 <img width="1918" height="961" alt="Screenshot 2026-12-21 143127" src="https://github.com/user-attachments/assets/04727d2a-2b89-47c9-b68e-21f2ac927a7f" />
