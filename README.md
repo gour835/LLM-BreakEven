@@ -48,3 +48,15 @@ Open `http://localhost:3000` (and `/breakeven` for the calculator entry flow).
 2. **Persist raw prompts even on AI failure:** Every submission saves the raw prompt to the database before/regardless of AI errors, falling back to an empty validation form instead of dropping user input or blocking the flow.
 3. **Prioritize same-provider re-pricing and free-tier nightly batching:** Practitioner feedback showed engineers rarely switch vendors on a whim, preferring newer/cheaper tiers from their existing setup or high-token free APIs paired with nightly batch jobs—so those levers are first-class in the model.
 4. **Email-gated share URL creation:** Reports can be inspected immediately, while generating and persisting a shareable URL requires an email (with optional company details) to capture high-intent leads without adding upfront login friction.
+
+
+
+
+https://github.com/user-attachments/assets/36b13d94-9cdb-4cd3-8913-b7bedc991d14
+<img width="1918" height="966" alt="Screenshot 2026-12-21 143115" src="https://github.com/user-attachments/assets/7d1cf7a6-9d9e-403c-bf2d-32af82d8c8af" />
+
+<img width="1918" height="961" alt="Screenshot 2026-12-21 143127" src="https://github.com/user-attachments/assets/04727d2a-2b89-47c9-b68e-21f2ac927a7f" />
+
+<img width="1917" height="915" alt="Screenshot 2026-12-21 143152" src="https://github.com/user-attachments/assets/52c6136e-bd98-4c13-923f-200d9bcf2e2f" />
+
+<img width="1918" height="915" alt="Screenshot 2026-12-21 143232" src="https://github.com/user-attachments/assets/dec2b8ae-c2ea-435c-9cfb-64200fa48ab4" />
