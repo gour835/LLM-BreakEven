@@ -367,7 +367,7 @@ export function CostReportView({
                                         {line.task && <span>• {line.task}</span>}
                                         {line.quality && <span>• {line.quality}</span>}
                                         {line.requestsPerMonth != null && (
-                                            <span>• {line.requestsPerMonth.toLocaleString()} req/mo</span>
+                                            <span>• {line.requestsPerMonth.toLocaleString('en-US')} req/mo</span>
                                         )}
                                     </div>
                                     <p className="text-sm font-medium text-zinc-200">

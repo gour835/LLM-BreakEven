@@ -1,7 +1,7 @@
 'use client'
 
 import { saveLeads } from '@/app/actions/lead'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 // import { saveLeadAction } from '@/app/actions/lead'
 
 interface LeadModalProps {

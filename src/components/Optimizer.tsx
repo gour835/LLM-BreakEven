@@ -3,8 +3,6 @@ import { useRef, useState } from "react";
 import { submitIntake } from "@/app/actions/intake";
 import { useRouter } from "next/navigation";
 
-type IsNotNever<T> = [T] extends [never] ? false : true;
-
 const examples = [
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.",
   "Our RAG assistant sends 8k tokens of context per question, around 100k questions a month on a large model.",

@@ -172,7 +172,7 @@ export default function IntakeForm({
                                         )}
                                         {line.requestsPerMonth ? (
                                             <span className="rounded-md border border-white/10 bg-black/40 px-2 py-0.5 text-[11px] text-neutral-400">
-                                                {Number(line.requestsPerMonth).toLocaleString()} req/mo
+                                                {Number(line.requestsPerMonth).toLocaleString('en-US')} req/mo
                                             </span>
                                         ) : null}
                                         {line.task && line.task !== "unknown" && (
