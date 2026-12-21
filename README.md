@@ -1,37 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LLM-BreakEven
 
-## Getting Started
+**Live App:** [https://llm-break-even.vercel.app/](https://llm-break-even.vercel.app/)  
+**Repository:** [https://github.com/gour835/LLM-BreakEven](https://github.com/gour835/LLM-BreakEven)
 
-[live url](https://llm-break-even.vercel.app/)
-First, run the development server:
+LLM-BreakEven is an AI cost-optimization and break-even reporting tool built for Applied AI developers, engineering leads, and founders at B2B SaaS companies (primarily Series A–B). It turns a plain-English description of an LLM workload into a validated setup, deterministic cost/break-even calculations, and a shareable report comparing caching, batching, free-tier routing, and same-provider price revisions. Teams use it to catch margin erosion early and align with finance or leadership before making infrastructure changes.
+
+## Demo & Screenshots
+
+* **Demo Video:** `[Add Loom / YouTube demo video link here]`
+
+| Prompt & Intake | Setup Validation | Shareable Break-Even Report |
+| :---: | :---: | :---: |
+| ![Prompt Intake Screen](docs/screenshots/prompt-intake.png) | ![Validation Form Screen](docs/screenshots/validation-form.png) | ![Break-Even Report Screen](docs/screenshots/report-view.png) |
+
+*(Replace the image paths under `docs/screenshots/` with your actual captures before publishing.)*
+
+## Quick Start
+
+### 1. Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/gour835/LLM-BreakEven.git
+cd LLM-BreakEven
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env` file in the project root with all the necessary key in .env.example
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+### 3. Run Locally
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm exec prisma generate
+pnpm exec prisma migrate dev
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open `http://localhost:3000` (and `/breakeven` for the calculator entry flow).
 
-## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Decisions
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Single AI call for parsing, deterministic code for math:** Gemini is used once to extract structured fields from the user's plain-English prompt, while all cost totals, break-even thresholds, and recommendations are computed deterministically—keeping latency predictable and preventing hallucinated pricing math.
+2. **Persist raw prompts even on AI failure:** Every submission saves the raw prompt to the database before/regardless of AI errors, falling back to an empty validation form instead of dropping user input or blocking the flow.
+3. **Prioritize same-provider re-pricing and free-tier nightly batching:** Practitioner feedback showed engineers rarely switch vendors on a whim, preferring newer/cheaper tiers from their existing setup or high-token free APIs paired with nightly batch jobs—so those levers are first-class in the model.
+4. **Email-gated share URL creation:** Reports can be inspected immediately, while generating and persisting a shareable URL requires an email (with optional company details) to capture high-intent leads without adding upfront login friction.
