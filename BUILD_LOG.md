@@ -53,8 +53,16 @@ supabase intigration for live project, working breakeven/{id}/reports page to sh
 
 ## Day 5 — 2026-12-20
 **Hours worked:** 2  <br>
-**Shipped today:** lead saving
+**Shipped today:** some cookies errors
 <br>
 **Learned:**  <br>
 **Stuck on:**  <br>
-**Tomorrow:** finalise the project UI and Sharable UI and remaining markdown files <br>
+**Tomorrow:** finalise the project and remaining markdown files <br>
+
+## Day 6 — 2026-12-21
+**Hours worked:** 3  <br>
+**Shipped today:** final project
+<br>
+**Learned:**  <br>
+**Stuck on:**  <br>
+**Tomorrow:**
